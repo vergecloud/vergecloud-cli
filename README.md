@@ -1,5 +1,9 @@
 # VergeCloud CLI
 
+[![CI](https://github.com/vergecloud/vergecloud-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/vergecloud/vergecloud-cli/actions/workflows/ci.yml)
+[![Release](https://github.com/vergecloud/vergecloud-cli/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/vergecloud/vergecloud-cli/actions/workflows/release.yml)
+[![Platforms](https://img.shields.io/badge/platforms-linux%20%7C%20macOS%20%7C%20windows%20%7C%20freebsd-042A2B)](https://github.com/vergecloud/vergecloud-cli/releases)
+
 `vergecloud` manages VergeCloud products from the command line.
 
 ```sh
