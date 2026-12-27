@@ -422,7 +422,7 @@ func text(name string, v any) string {
 	case json.Number:
 		return v.String()
 	case string:
-		isDate := strings.HasSuffix(name, "_at") || strings.HasSuffix(name, "date")
+		isDate := name == "date" || strings.HasSuffix(name, "_at") || strings.HasSuffix(name, "_date")
 		if t, err := time.Parse(time.RFC3339, v); err == nil && isDate {
 			return t.UTC().Format("2006-01-02 15:04 UTC")
 		}
