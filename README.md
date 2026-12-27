@@ -12,6 +12,16 @@ vergecloud cdn domains list
 vergecloud cdn --help
 ```
 
+## Output
+
+Results are tables with the most useful fields. Use `-o json` for every field and in scripts:
+
+```sh
+vergecloud cdn domains list -o json | jq -r '.data[].domain'
+```
+
+Set `NO_COLOR=1` to turn colours off.
+
 ## Authentication
 
 | Method | Use | How |

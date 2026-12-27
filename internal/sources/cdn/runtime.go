@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -23,6 +24,7 @@ import (
 type operation struct {
 	ID, Method, Path, Summary string
 	HasBody, BodyRequired     bool
+	MediaTypes                []string // declared for the body
 	Params                    []param
 }
 
@@ -30,13 +32,15 @@ type param struct {
 	Name, In, Usage string
 	Type            string // "", bool, int, array or file
 	Required        bool
-	Join            bool // comma-join array values instead of repeating the key
+	Style           string // set on arrays sent as one delimited value instead of repeated keys
 }
 
 var (
-	pathParam = regexp.MustCompile(`\{([^}]+)\}`)
-	nonWord   = regexp.MustCompile(`[^a-z0-9]+`)
-	verbs     = map[string]string{"index": "list", "store": "create", "show": "get", "destroy": "delete"}
+	pathParam  = regexp.MustCompile(`\{([^}]+)\}`)
+	nonWord    = regexp.MustCompile(`[^a-z0-9]+`)
+	unescape   = html.UnescapeString // spec strings are rendered HTML-escaped to stay valid Go
+	delimiters = map[string]string{"form": ",", "spaceDelimited": " ", "pipeDelimited": "|"}
+	verbs      = map[string]string{"index": "list", "store": "create", "show": "get", "destroy": "delete"}
 )
 
 func kebab(s string) string {
@@ -47,6 +51,7 @@ func kebab(s string) string {
 // becomes "a b list". authorize adds credentials to every request.
 func Command(authorize func(*http.Request) error) *cobra.Command {
 	root := &cobra.Command{Use: sourceName, Short: "Manage " + sourceName + " resources"}
+	root.PersistentFlags().StringP("output", "o", "table", "Output format: table, or json for every field")
 	owner := map[*cobra.Command]string{}
 	for _, op := range operations {
 		cmd := root
@@ -76,9 +81,43 @@ func child(parent *cobra.Command, name string) *cobra.Command {
 			return c
 		}
 	}
-	c := &cobra.Command{Use: name, Short: "Manage " + name}
+	c := &cobra.Command{Use: name, Short: "Manage " + strings.ReplaceAll(name, "-", " ")}
 	parent.AddCommand(c)
 	return c
+}
+
+// flagNames returns one distinct flag per param, in order. A taken name is
+// prefixed with the param's location: "id" in query and header gives --id and --header-id.
+func (op operation) flagNames() []string {
+	used := map[string]bool{"data": true, "help": true, "output": true}
+	names := make([]string, len(op.Params))
+	for i, p := range op.Params {
+		name := kebab(p.Name)
+		for used[name] {
+			name = p.In + "-" + name
+		}
+		used[name] = true
+		names[i] = name
+	}
+	return names
+}
+
+// jsonType is the Content-Type of a JSON body: application/json when declared,
+// else the first declared +json type.
+func (op operation) jsonType() string {
+	found := ""
+	for _, t := range op.MediaTypes {
+		if t == "application/json" || strings.HasPrefix(t, "application/json;") {
+			return t
+		}
+		if found == "" && strings.Contains(t, "+json") {
+			found = t
+		}
+	}
+	if found == "" {
+		return "application/json"
+	}
+	return found
 }
 
 func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) error) {
@@ -91,8 +130,9 @@ func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) 
 	cmd.RunE = func(cmd *cobra.Command, args []string) error { return op.run(cmd, args, authorize) }
 
 	flags := cmd.Flags()
-	for _, p := range op.Params {
-		name := kebab(p.Name)
+	flagNames := op.flagNames()
+	for i, p := range op.Params {
+		name := flagNames[i]
 		switch p.Type {
 		case "bool":
 			flags.Bool(name, false, p.Usage)
@@ -120,6 +160,10 @@ func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) 
 
 func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.Request) error) error {
 	cmd.SilenceUsage = true
+	format, _ := cmd.Flags().GetString("output")
+	if format != "table" && format != "json" {
+		return fmt.Errorf("invalid --output %q: use table or json", format)
+	}
 
 	endpoint := os.Getenv("VERGECLOUD_ENDPOINT") // scheme and host, as in the Terraform provider
 	if endpoint == "" {
@@ -141,8 +185,9 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 	var body bytes.Buffer
 	form := multipart.NewWriter(&body)
 	hasForm := false
-	for _, p := range op.Params {
-		f := cmd.Flags().Lookup(kebab(p.Name))
+	flagNames := op.flagNames()
+	for i, p := range op.Params {
+		f := cmd.Flags().Lookup(flagNames[i])
 		if !f.Changed {
 			continue
 		}
@@ -154,8 +199,8 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 				continue
 			}
 			values := f.Value.(pflag.SliceValue).GetSlice()
-			if p.Join {
-				values = []string{strings.Join(values, ",")}
+			if p.Style != "" {
+				values = []string{strings.Join(values, delimiters[p.Style])}
 			}
 			query[p.Name] = values
 		case "header":
@@ -187,7 +232,7 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 		if !json.Valid(raw) {
 			return errors.New("--data is not valid JSON")
 		}
-		contentType = "application/json"
+		contentType = op.jsonType()
 		body.Write(raw)
 	}
 
@@ -223,16 +268,58 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 		return err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return fmt.Errorf("API error (status %d): %s", resp.StatusCode, out)
+		if format == "json" {
+			return fmt.Errorf("API error (status %d): %s", resp.StatusCode, out)
+		}
+		return apiError(resp.StatusCode, out)
 	}
+	return op.print(cmd, format, out)
+}
 
-	var pretty bytes.Buffer
-	if json.Indent(&pretty, out, "", "  ") == nil {
-		pretty.WriteByte('\n')
-		out = pretty.Bytes()
+func (op operation) print(cmd *cobra.Command, format string, out []byte) error {
+	w := cmd.OutOrStdout()
+	if format == "json" {
+		var pretty bytes.Buffer
+		if json.Indent(&pretty, out, "", "  ") == nil {
+			pretty.WriteByte('\n')
+			out = pretty.Bytes()
+		}
+		_, err := w.Write(out)
+		return err
 	}
-	_, err = cmd.OutOrStdout().Write(out)
+	var v any
+	if len(bytes.TrimSpace(out)) > 0 {
+		var err error
+		if v, err = parse(out); err != nil {
+			_, err = w.Write(out) // not JSON, such as an exported file
+			return err
+		}
+	}
+	p := newPrinter(w)
+	p.response(v, op.rowKey(v), cmd.Flags().Lookup("page") != nil)
+	_, err := io.WriteString(w, p.String())
 	return err
+}
+
+// rowKey is the field that other commands take to address a row of this list:
+// /domains/{domain} makes it "domain" for /domains. The default is "id".
+func (op operation) rowKey(v any) string {
+	if obj, ok := v.(object); ok {
+		v = obj.fields["data"]
+	}
+	list, _ := v.([]any)
+	if len(list) == 0 {
+		return "id"
+	}
+	row, _ := list[0].(object)
+	for _, o := range operations {
+		rest, ok := strings.CutPrefix(o.Path, strings.TrimRight(op.Path, "/")+"/{")
+		name, isParam := strings.CutSuffix(rest, "}")
+		if ok && isParam && !empty(row.fields[name]) {
+			return name
+		}
+	}
+	return "id"
 }
 
 func writeField(form *multipart.Writer, p param, value string) error {
