@@ -7,27 +7,23 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image/color"
 	"io"
 	"os"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
+	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
 	"golang.org/x/term"
 )
 
 const (
 	maxColumns = 6
 	maxCell    = 40 // on a terminal; piped output is never cut
-
-	bold   = "1"
-	dim    = "2"
-	red    = "31"
-	green  = "32"
-	yellow = "33"
 )
 
 var (
@@ -39,13 +35,23 @@ var (
 	noise    = []string{"account_id", "domain_id", "organization_id", "plan_id", "user_id"}
 	acronyms = []string{"api", "cname", "dns", "hsts", "http", "https", "id", "ip", "ns", "sni", "ssl", "tls", "ttl", "url", "waf"}
 	envelope = []string{"data", "links", "meta", "message", "status", "success"}
-	colors   = map[string]string{
+
+	// brand is the middle of the logo gradient, readable on light and dark
+	// terminals. States use the terminal's own palette.
+	brand  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#E5813E"))
+	dim    = lipgloss.NewStyle().Faint(true)
+	green  = state(lipgloss.Green)
+	yellow = state(lipgloss.Yellow)
+	red    = state(lipgloss.Red)
+	states = map[string]lipgloss.Style{
 		"active": green, "enabled": green, "healthy": green, "on": green, "success": green, "yes": green,
 		"disabled": dim, "inactive": dim, "no": dim, "off": dim,
-		"pending": yellow, "warning": yellow,
+		"moved": yellow, "pending": yellow, "warning": yellow,
 		"error": red, "expired": red, "failed": red, "unhealthy": red,
 	}
 )
+
+func state(c color.Color) lipgloss.Style { return lipgloss.NewStyle().Foreground(c) }
 
 // object is a JSON object that keeps the API's field order.
 type object struct {
@@ -106,28 +112,31 @@ func parseValue(dec *json.Decoder) (any, error) {
 	return tok, nil
 }
 
+// printer collects styled output; lipgloss.Fprint drops the styles that the
+// destination does not support, all of them when it is not a terminal.
 type printer struct {
 	strings.Builder
 	width int // 0 when not a terminal
-	color bool
 }
 
 func newPrinter(w io.Writer) *printer {
 	p := &printer{}
-	if f, ok := w.(*os.File); ok && term.IsTerminal(int(f.Fd())) {
+	if f, ok := w.(*os.File); ok && isTerminal(f) {
 		p.width, _, _ = term.GetSize(int(f.Fd()))
-		// The legacy Windows console prints escape codes literally.
-		p.color = os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" &&
-			(runtime.GOOS != "windows" || os.Getenv("WT_SESSION") != "")
 	}
 	return p
 }
 
-func (p *printer) paint(code, s string) string {
-	if !p.color || code == "" || s == "" {
+// badge marks a known state with a coloured dot on a terminal.
+func (p *printer) badge(s string) string {
+	style, ok := states[strings.ToLower(s)]
+	if !ok || p.width == 0 {
 		return s
 	}
-	return "\x1b[" + code + "m" + s + "\x1b[0m"
+	if style.GetFaint() {
+		return style.Render("○ " + s)
+	}
+	return style.Render("● " + s)
 }
 
 // response prints a successful response for people: a table for lists, labelled
@@ -156,7 +165,10 @@ func (p *printer) response(v any, key string, hasPage bool) {
 		p.pages(meta, hasPage)
 	}
 	if message != "" {
-		p.WriteString(p.paint(green, message) + "\n")
+		if p.width > 0 {
+			message = green.Render("✓ " + message)
+		}
+		p.WriteString(message + "\n")
 	}
 }
 
@@ -174,7 +186,7 @@ func (p *printer) pages(meta object, hasPage bool) {
 	if hasPage && page < last {
 		line += fmt.Sprintf(", next: --page %d", page+1)
 	}
-	p.WriteString("\n" + p.paint(dim, line) + "\n")
+	p.WriteString("\n" + dim.Render(line) + "\n")
 }
 
 func (p *printer) value(v any, key string) {
@@ -222,13 +234,13 @@ func (p *printer) details(obj object) {
 		if raw, ok := v.(string); ok && strings.Contains(strings.TrimSpace(raw), "\n") {
 			s = "\n" + multiline(raw) // certificates and keys stay copyable
 		}
-		p.WriteString(p.paint(dim, pad(label(k), width)) + "  " + p.paint(colors[strings.ToLower(s)], s) + "\n")
+		p.WriteString(dim.Render(pad(label(k), width)) + "  " + p.badge(s) + "\n")
 	}
 	for i, k := range sections {
 		if i > 0 || len(lines) > 0 {
 			p.WriteByte('\n')
 		}
-		p.WriteString(p.paint(bold, label(k)) + "\n")
+		p.WriteString(brand.Render(label(k)) + "\n")
 		p.value(obj.fields[k], "id")
 	}
 }
@@ -247,41 +259,42 @@ func (p *printer) table(list []any, key string) {
 		return
 	}
 
+	names := pick(rows, key)
+	if len(names) == 0 {
+		fmt.Fprintf(p, "%d results without a summary, use -o json to see them.\n", len(rows))
+		return
+	}
 	var cols [][]string // header first
 	var widths []int
-	total := 0
-	for _, name := range pick(rows, key) {
+	total := 1 // the left border
+	for _, name := range names {
 		col := []string{strings.ToUpper(label(name))}
 		for _, row := range rows {
 			s := text(name, row.fields[name])
 			if r := []rune(s); p.width > 0 && name != key && len(r) > maxCell {
 				s = string(r[:maxCell-1]) + "…"
 			}
-			col = append(col, s)
+			col = append(col, p.badge(s))
 		}
-		// ponytail: one cell per rune; measure display width if CJK values misalign.
 		width := 0
 		for _, s := range col {
-			width = max(width, utf8.RuneCountInString(s))
+			width = max(width, lipgloss.Width(s))
 		}
-		if len(cols) > 0 && p.width > 0 && total+2+width > p.width {
+		// A boxed column takes two spaces of padding and a border.
+		if len(cols) > 0 && p.width > 0 && total+width+3 > p.width {
 			break
 		}
 		cols, widths = append(cols, col), append(widths, width)
-		total += width + 2
+		total += width + 3
+	}
+	if p.width > 0 {
+		p.box(cols)
+		return
 	}
 	for r := range len(rows) + 1 {
 		var line, rule strings.Builder
 		for c, col := range cols {
-			s := pad(col[r], widths[c])
-			if c == len(cols)-1 {
-				s = col[r]
-			}
-			code := colors[strings.ToLower(col[r])]
-			if r == 0 {
-				code = bold
-			}
-			line.WriteString(p.paint(code, s))
+			line.WriteString(pad(col[r], widths[c]))
 			rule.WriteString(strings.Repeat("─", widths[c]))
 			if c < len(cols)-1 {
 				line.WriteString("  ")
@@ -290,9 +303,32 @@ func (p *printer) table(list []any, key string) {
 		}
 		p.WriteString(strings.TrimRight(line.String(), " ") + "\n")
 		if r == 0 {
-			p.WriteString(p.paint(dim, rule.String()) + "\n")
+			p.WriteString(rule.String() + "\n")
 		}
 	}
+}
+
+// box draws the table for a terminal.
+func (p *printer) box(cols [][]string) {
+	t := table.New().Border(lipgloss.RoundedBorder()).BorderStyle(dim).Wrap(false).
+		StyleFunc(func(row, _ int) lipgloss.Style {
+			if row == table.HeaderRow {
+				return brand.Padding(0, 1)
+			}
+			return lipgloss.NewStyle().Padding(0, 1)
+		})
+	for r := range cols[0] {
+		row := make([]string, len(cols))
+		for c, col := range cols {
+			row[c] = col[r]
+		}
+		if r == 0 {
+			t.Headers(row...)
+		} else {
+			t.Row(row...)
+		}
+	}
+	p.WriteString(t.String() + "\n")
 }
 
 // pick chooses the table columns: the key, then the known useful fields. Rows with
@@ -331,7 +367,11 @@ func pick(rows []object, key string) []string {
 		}
 	}
 	if len(picked) == 0 {
-		return all[:min(len(all), maxColumns)]
+		for _, name := range all {
+			if !slices.Contains(noise, name) {
+				add(name)
+			}
+		}
 	}
 	return picked
 }
@@ -382,7 +422,8 @@ func text(name string, v any) string {
 	case json.Number:
 		return v.String()
 	case string:
-		if t, err := time.Parse(time.RFC3339, v); err == nil {
+		isDate := strings.HasSuffix(name, "_at") || strings.HasSuffix(name, "date")
+		if t, err := time.Parse(time.RFC3339, v); err == nil && isDate {
 			return t.UTC().Format("2006-01-02 15:04 UTC")
 		}
 		return strings.TrimSpace(strings.ReplaceAll(multiline(v), "\n", " "))
@@ -434,7 +475,7 @@ func label(name string) string {
 }
 
 func pad(s string, width int) string {
-	return s + strings.Repeat(" ", max(0, width-utf8.RuneCountInString(s)))
+	return s + strings.Repeat(" ", max(0, width-lipgloss.Width(s)))
 }
 
 // apiError turns an error response into its message and field errors.

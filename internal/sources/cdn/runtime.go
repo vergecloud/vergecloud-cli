@@ -3,6 +3,7 @@
 package cdn
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -16,9 +17,12 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
+	"charm.land/lipgloss/v2"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
+	"golang.org/x/term"
 )
 
 type operation struct {
@@ -89,7 +93,7 @@ func child(parent *cobra.Command, name string) *cobra.Command {
 // flagNames returns one distinct flag per param, in order. A taken name is
 // prefixed with the param's location: "id" in query and header gives --id and --header-id.
 func (op operation) flagNames() []string {
-	used := map[string]bool{"data": true, "help": true, "output": true}
+	used := map[string]bool{"data": true, "help": true, "output": true, "yes": true}
 	names := make([]string, len(op.Params))
 	for i, p := range op.Params {
 		name := kebab(p.Name)
@@ -130,6 +134,9 @@ func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) 
 	cmd.RunE = func(cmd *cobra.Command, args []string) error { return op.run(cmd, args, authorize) }
 
 	flags := cmd.Flags()
+	if op.isDelete() {
+		flags.BoolP("yes", "y", false, "Do not ask for confirmation")
+	}
 	flagNames := op.flagNames()
 	for i, p := range op.Params {
 		name := flagNames[i]
@@ -156,6 +163,57 @@ func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) 
 			_ = cmd.MarkFlagRequired("data")
 		}
 	}
+}
+
+func isTerminal(stream any) bool {
+	f, ok := stream.(*os.File)
+	return ok && term.IsTerminal(int(f.Fd()))
+}
+
+func (op operation) isDelete() bool { return strings.EqualFold(op.Method, http.MethodDelete) }
+
+// confirm asks before a delete. Scripts have no terminal and are not asked.
+func (op operation) confirm(cmd *cobra.Command, args []string) error {
+	if yes, _ := cmd.Flags().GetBool("yes"); yes || !op.isDelete() ||
+		!isTerminal(cmd.InOrStdin()) || !isTerminal(cmd.ErrOrStderr()) {
+		return nil
+	}
+	question := multiline(strings.TrimSuffix(op.Summary, ".") + ": " + strings.Join(args, " "))
+	_, _ = lipgloss.Fprint(cmd.ErrOrStderr(), red.Bold(true).Render("! "+question)+"\n  This cannot be undone. Continue? "+dim.Render("[y/N] "))
+	answer, _ := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
+	if answer = strings.ToLower(strings.TrimSpace(answer)); answer != "y" && answer != "yes" {
+		return errors.New("cancelled")
+	}
+	return nil
+}
+
+// spin shows progress on a terminal when a request is slow. The returned
+// function clears it.
+func spin(w io.Writer) func() {
+	if !isTerminal(w) {
+		return func() {}
+	}
+	stop, stopped := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(stopped)
+		tick := time.NewTicker(100 * time.Millisecond)
+		defer tick.Stop()
+		frames := []rune("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏")
+		for i := 0; ; i++ {
+			select {
+			case <-stop:
+				if i > 1 {
+					_, _ = io.WriteString(w, "\r\x1b[K")
+				}
+				return
+			case <-tick.C:
+				if i > 0 {
+					_, _ = lipgloss.Fprint(w, "\r"+brand.Render(string(frames[i%len(frames)]))+dim.Render(" Loading"))
+				}
+			}
+		}
+	}()
+	return func() { close(stop); <-stopped }
 }
 
 func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.Request) error) error {
@@ -250,6 +308,9 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 	if contentType != "" {
 		req.Header.Set("Content-Type", contentType)
 	}
+	if err := op.confirm(cmd, args); err != nil {
+		return err
+	}
 	if err := authorize(req); err != nil {
 		return err
 	}
@@ -258,12 +319,15 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}
+	done := spin(cmd.ErrOrStderr())
 	resp, err := client.Do(req)
 	if err != nil {
+		done()
 		return err
 	}
 	defer resp.Body.Close()
 	out, err := io.ReadAll(resp.Body)
+	done()
 	if err != nil {
 		return err
 	}
@@ -297,7 +361,7 @@ func (op operation) print(cmd *cobra.Command, format string, out []byte) error {
 	}
 	p := newPrinter(w)
 	p.response(v, op.rowKey(v), cmd.Flags().Lookup("page") != nil)
-	_, err := io.WriteString(w, p.String())
+	_, err := lipgloss.Fprint(w, p.String())
 	return err
 }
 

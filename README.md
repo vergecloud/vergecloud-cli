@@ -8,9 +8,15 @@
 
 ```sh
 vergecloud login
+vergecloud                      # open the dashboard
 vergecloud cdn domains list
 vergecloud cdn --help
 ```
+
+## Dashboard
+
+Run `vergecloud` alone in a terminal to browse your domains: traffic, DNS, SSL/TLS, security and
+caching. It is read-only. The keys are listed at the bottom of the screen.
 
 ## Output
 
@@ -21,6 +27,8 @@ vergecloud cdn domains list -o json | jq -r '.data[].domain'
 ```
 
 Set `NO_COLOR=1` to turn colours off.
+
+Deletes ask for confirmation in a terminal; add `--yes` to skip it. Scripts are not asked.
 
 ## Authentication
 
