@@ -33,6 +33,7 @@ nfpms:
     vendor: VergeCloud
     maintainer: VergeCloud <support@vergecloud.com>
     homepage: https://www.vergecloud.com
+    license: Apache-2.0
     description: Manage VergeCloud from the command line.
     formats: [deb, rpm, apk]
 
