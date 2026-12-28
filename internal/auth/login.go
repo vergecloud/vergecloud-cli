@@ -3,8 +3,10 @@ package auth
 import (
 	"context"
 	"crypto/rand"
+	_ "embed"
 	"errors"
 	"fmt"
+	"html/template"
 	"io/fs"
 	"net"
 	"net/http"
@@ -22,6 +24,12 @@ import (
 // Auth0 matches the port of loopback callbacks, so these are registered on the
 // client (vergecloud/infra, live/auth0/auth0.hcl). Keep both lists in sync.
 var callbackPorts = []string{"8976", "8977", "8978"}
+
+//go:embed callback.html
+var callbackHTML string
+
+// callbackPage takes whether the login was received.
+var callbackPage = template.Must(template.New("callback").Parse(callbackHTML))
 
 var openBrowser = func(target string) error {
 	switch runtime.GOOS {
@@ -84,12 +92,13 @@ func login(ctx context.Context, cmd *cobra.Command, conf *oauth2.Config) (*oauth
 			return
 		}
 		res := result{code: query.Get("code")}
-		message := "Login received. You can close this window and return to the terminal."
 		if res.code == "" {
 			res.err = fmt.Errorf("login failed: %s: %s", query.Get("error"), query.Get("error_description"))
-			message = "Login failed. Return to the terminal for details."
 		}
-		_, _ = fmt.Fprintln(w, message)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = callbackPage.Execute(w, res.err == nil)
 		select {
 		case results <- res:
 		default: // A result was already delivered.

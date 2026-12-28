@@ -47,14 +47,15 @@ func TestAuth(t *testing.T) {
 	t.Setenv("VERGECLOUD_ENDPOINT", "https://api.test")
 	t.Setenv("VERGECLOUD_API_KEY", "")
 
-	callback := func(query url.Values, redirect string) int {
+	callback := func(query url.Values, redirect string) (int, string) {
 		resp, err := http.Get(redirect + "?" + query.Encode())
 		if err != nil {
 			t.Error(err)
-			return 0
+			return 0, ""
 		}
-		_ = resp.Body.Close()
-		return resp.StatusCode
+		defer func() { _ = resp.Body.Close() }()
+		page, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(page)
 	}
 	deny := false
 	openBrowser = func(target string) error {
@@ -68,14 +69,16 @@ func TestAuth(t *testing.T) {
 			!strings.Contains(q.Get("scope"), "offline_access") {
 			t.Errorf("authorize URL = %s", target)
 		}
-		if got := callback(url.Values{"state": {"forged"}, "code": {"evil"}}, q.Get("redirect_uri")); got != http.StatusBadRequest {
+		if got, _ := callback(url.Values{"state": {"forged"}, "code": {"evil"}}, q.Get("redirect_uri")); got != http.StatusBadRequest {
 			t.Errorf("forged state: status %d", got)
 		}
-		answer := url.Values{"state": {q.Get("state")}, "code": {"code"}}
+		answer, title := url.Values{"state": {q.Get("state")}, "code": {"code"}}, "<h1>Login received</h1>"
 		if deny {
-			answer = url.Values{"state": {q.Get("state")}, "error": {"access_denied"}}
+			answer, title = url.Values{"state": {q.Get("state")}, "error": {"access_denied"}}, "<h1>Login failed</h1>"
 		}
-		callback(answer, q.Get("redirect_uri"))
+		if _, page := callback(answer, q.Get("redirect_uri")); !strings.Contains(page, title) {
+			t.Errorf("callback page has no %s", title)
+		}
 		return nil
 	}
 	run := func(cmd *cobra.Command) error {
