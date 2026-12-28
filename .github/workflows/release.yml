@@ -1,0 +1,119 @@
+name: Release
+
+# Same versioning as terraform-provider-vergecloud:
+#   push to dev  gives vX.Y.Z-beta.N (pre-release)
+#   push to main gives vX.Y.Z (stable)
+# semantic-release picks the bump from conventional commits (feat!/BREAKING CHANGE=major,
+# feat=minor, fix/perf=patch, others=no release) and pushes the tag; GoReleaser builds,
+# signs and publishes the GitHub release. Pushed tags do not release: that would skip review.
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+# Never cancel a release halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+  queue: max # keep every waiting run (default keeps only one pending)
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pre-Release Tests
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: stable
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  release:
+    name: Release
+    needs: test
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write # push tags, create releases
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+
+      # Checked before tagging, so a missing secret cannot leave a tag without a release.
+      - name: Import GPG key
+        id: import_gpg
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.PASSPHRASE }}
+
+      # Tag only: GoReleaser owns the GitHub release.
+      # Tags pushed with GITHUB_TOKEN do not re-trigger this workflow.
+      - name: Semantic Release
+        id: semver
+        uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v8.1.4
+        with:
+          semantic_version: 25
+          extra_plugins: conventional-changelog-conventionalcommits@9
+
+      # Picks the tag to publish: the new semantic-release tag, or (rerun after a failed publish) the
+      # existing branch tag at HEAD. Skips releases that are already complete.
+      - name: Resolve tag
+        id: tag
+        env:
+          PUBLISHED: ${{ steps.semver.outputs.new_release_published }}
+          NEW_TAG: ${{ steps.semver.outputs.new_release_git_tag }}
+          NOTES: ${{ steps.semver.outputs.new_release_notes }}
+        run: |
+          if [[ $PUBLISHED == true ]]; then
+            tag=$NEW_TAG
+            printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          else
+            [[ $GITHUB_REF_NAME == dev ]] && filter='-beta\.' || filter='^v[^-]*$'
+            tag=$(git tag --points-at HEAD --list 'v*' | grep -E -- "$filter" | sort -V | tail -n1 || true)
+            [[ -n $tag ]] || { echo "No release for this commit."; exit 0; }
+          fi
+
+          release=$(gh release view "$tag" --json isDraft,assets 2>/dev/null || true)
+          if [[ $(jq -r '.isDraft | not' <<< "$release") == true ]]; then
+            if jq -e '.assets | any(.name | endswith("_SHA256SUMS.sig"))' <<< "$release" > /dev/null; then
+              echo "$tag already released."; exit 0
+            fi
+            # Published but incomplete: GoReleaser only adopts drafts.
+            gh release edit "$tag" --draft=true
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        if: steps.tag.outputs.tag
+        with:
+          go-version: stable
+          cache: false # release builds must not use a cache other runs can write
+
+      - name: Run GoReleaser
+        if: steps.tag.outputs.tag
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
+        with:
+          version: '~> v2'
+          args: release --clean --timeout 30m ${{ steps.semver.outputs.new_release_published == 'true' && format('--release-notes={0}/notes.md', runner.temp) || '' }}
+        env:
+          GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+          OAUTH_CLIENT_ID: ${{ vars.OAUTH_CLIENT_ID }}
+          # A commit may carry both a beta and a stable tag; pin the one being released.
+          GORELEASER_CURRENT_TAG: ${{ steps.tag.outputs.tag }}
