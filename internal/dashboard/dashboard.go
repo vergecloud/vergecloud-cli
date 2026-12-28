@@ -222,7 +222,11 @@ func (m *model) move(by int) {
 
 // rows is the list on the current page after filtering. head is nil on pages without one.
 func (m *model) rows() (head []string, rows [][]string) {
-	switch data := m.results[m.key()].data.(type) {
+	page := m.results[m.key()]
+	if page.err != nil {
+		return nil, nil
+	}
+	switch data := page.data.(type) {
 	case []domain:
 		head = []string{"DOMAIN", "STATUS", "PLAN", "TYPE"}
 		for _, d := range data {

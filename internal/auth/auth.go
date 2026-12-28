@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -44,6 +45,9 @@ func (s *session) config() *oauth2.Config {
 // Authorize adds credentials to req: VERGECLOUD_API_KEY if set, else the stored login.
 func Authorize(req *http.Request) error {
 	if key := os.Getenv("VERGECLOUD_API_KEY"); key != "" {
+		if req.URL.Scheme != "https" {
+			return errors.New("VERGECLOUD_API_KEY needs an https VERGECLOUD_ENDPOINT")
+		}
 		req.Header.Set("X-API-Key", key)
 		return nil
 	}
@@ -87,11 +91,24 @@ func newSession() (*session, error) {
 	if endpoint.Scheme != "https" || endpoint.Host == "" {
 		return nil, errors.New("login needs an https VERGECLOUD_ENDPOINT")
 	}
+	authURL := strings.TrimRight(cmp.Or(os.Getenv("VERGECLOUD_AUTH_URL"), "https://auth.vergecloud.com"), "/")
+	if !secure(authURL) {
+		return nil, errors.New("login needs an https VERGECLOUD_AUTH_URL")
+	}
 	return &session{
 		Endpoint: origin(endpoint),
-		AuthURL:  strings.TrimRight(cmp.Or(os.Getenv("VERGECLOUD_AUTH_URL"), "https://auth.vergecloud.com"), "/"),
+		AuthURL:  authURL,
 		ClientID: id,
 	}, nil
+}
+
+// secure reports whether credentials may be sent to raw: https, or http on this machine.
+func secure(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return false
+	}
+	return u.Scheme == "https" || u.Scheme == "http" && net.ParseIP(u.Hostname()).IsLoopback()
 }
 
 func origin(u *url.URL) string {
@@ -116,6 +133,9 @@ func load() (*session, error) {
 	var s session
 	if err := json.Unmarshal(raw, &s); err != nil || s.Token == nil {
 		return nil, fmt.Errorf("%s is corrupt: run `vergecloud login` again", file)
+	}
+	if !secure(s.AuthURL) {
+		return nil, fmt.Errorf("%s has no https auth_url: run `vergecloud login` again", file)
 	}
 	return &s, nil
 }

@@ -71,6 +71,11 @@ func TestDashboard(t *testing.T) {
 	}
 	run(m.press("3"))
 	expect("ssl", "● on", "○ expired 2020-01-01")
+	delete(replies, "/cdn/v1/ssl/a.example")
+	run(m.press("r"))
+	if m.press("/"); m.filtering {
+		t.Error("filter opened on a failed page")
+	}
 	run(m.press("4"))
 	expect("security", "Could not load this page", "Route not found (status 404)")
 	m.press("esc")

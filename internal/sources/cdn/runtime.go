@@ -337,7 +337,7 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		if format == "json" {
-			return fmt.Errorf("API error (status %d): %s", resp.StatusCode, out)
+			return fmt.Errorf("API error (status %d): %s", resp.StatusCode, multiline(string(out)))
 		}
 		return apiError(resp.StatusCode, out)
 	}
