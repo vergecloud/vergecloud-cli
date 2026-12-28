@@ -125,7 +125,7 @@ func login(ctx context.Context, cmd *cobra.Command, conf *oauth2.Config) (*oauth
 		if res.err != nil {
 			return nil, res.err
 		}
-		return conf.Exchange(ctx, res.code, oauth2.VerifierOption(verifier))
+		return conf.Exchange(context.WithValue(ctx, oauth2.HTTPClient, httpClient), res.code, oauth2.VerifierOption(verifier))
 	}
 }
 
@@ -141,7 +141,8 @@ func listen() (net.Listener, error) {
 	return nil, errors.Join(errs...)
 }
 
-// LogoutCommand deletes the stored login and revokes its refresh token.
+// LogoutCommand revokes the refresh token, then deletes the stored login. A login
+// that could not be revoked is kept, so logout can be run again.
 func LogoutCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "logout",
@@ -158,14 +159,16 @@ func LogoutCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if loadErr == nil {
+				if err := s.revoke(cmd.Context()); err != nil {
+					return fmt.Errorf("not logged out, try again or delete %s: %w", file, err)
+				}
+			}
 			if err := os.Remove(file); err != nil {
 				return err
 			}
 			if loadErr != nil {
 				return fmt.Errorf("deleted, but not revoked: %w", loadErr)
-			}
-			if err := s.revoke(cmd.Context()); err != nil {
-				return fmt.Errorf("local login deleted, but not revoked: %w", err)
 			}
 			cmd.PrintErrln("Logged out.")
 			return nil
@@ -182,7 +185,7 @@ func (s *session) revoke(ctx context.Context) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return err
 	}

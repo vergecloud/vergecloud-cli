@@ -24,7 +24,12 @@ func TestAuth(t *testing.T) {
 
 	var challenge string
 	var calls []string
+	redirect := false
 	auth0 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if redirect && r.URL.Path != "/elsewhere" {
+			http.Redirect(w, r, "/elsewhere", http.StatusTemporaryRedirect)
+			return
+		}
 		_ = r.ParseForm()
 		calls = append(calls, r.URL.Path+" "+r.Form.Get("grant_type")+r.Form.Get("token"))
 		if r.Form.Get("client_id") != "client" {
@@ -131,6 +136,11 @@ func TestAuth(t *testing.T) {
 	if err := s.save(); err != nil {
 		t.Fatal(err)
 	}
+	redirect = true
+	if _, err := authorize("https://api.test/x"); err == nil {
+		t.Error("followed a redirect while refreshing")
+	}
+	redirect = false
 	for range 2 {
 		if h, err := authorize("https://api.test/x"); err != nil || h.Get("Authorization") != "Bearer access2" {
 			t.Errorf("after refresh: %v %v", h, err)
@@ -147,6 +157,15 @@ func TestAuth(t *testing.T) {
 	}
 	t.Setenv("VERGECLOUD_API_KEY", "")
 
+	// A login that could not be revoked is kept for another try.
+	redirect = true
+	if err := run(LogoutCommand()); err == nil {
+		t.Error("logged out without revoking")
+	}
+	if _, err := os.Stat(file); err != nil {
+		t.Errorf("session file after a failed logout: %v", err)
+	}
+	redirect = false
 	if err := run(LogoutCommand()); err != nil {
 		t.Error(err)
 	}

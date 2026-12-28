@@ -320,7 +320,8 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 	}
 
 	// Go forwards custom headers across hosts, so a redirect could leak credentials.
-	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
+	// ponytail: one fixed limit for the whole request; add a --timeout flag if large files need more.
+	client := &http.Client{Timeout: 5 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}
 	done := spin(cmd.ErrOrStderr())

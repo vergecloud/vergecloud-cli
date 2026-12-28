@@ -22,6 +22,11 @@ import (
 // clientID is the public Auth0 native client, set by GoReleaser. It is not a secret.
 var clientID string
 
+// httpClient never follows redirects: a 307 or 308 would resend the tokens to another address.
+var httpClient = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
+	return http.ErrUseLastResponse
+}}
+
 // session is what login stores. The token is only ever sent to Endpoint.
 type session struct {
 	Endpoint string        `json:"endpoint"`
@@ -64,6 +69,7 @@ func Authorize(req *http.Request) error {
 
 	ctx, cancel := context.WithTimeout(req.Context(), 30*time.Second)
 	defer cancel()
+	ctx = context.WithValue(ctx, oauth2.HTTPClient, httpClient)
 	token, err := s.config().TokenSource(ctx, s.Token).Token()
 	if err != nil {
 		return fmt.Errorf("refresh login (run `vergecloud login` if it expired): %w", err)
