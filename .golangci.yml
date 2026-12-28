@@ -1,0 +1,19 @@
+version: "2"
+
+linters:
+  enable:
+    - errorlint
+    - gosec
+    - misspell
+    - nolintlint
+  exclusions:
+    presets:
+      - std-error-handling
+    paths:
+      # Generated; fix the generator instead.
+      - internal/sources/
+    rules:
+      - path: _test\.go
+        linters: [gosec]
+      - path: internal/auth/login\.go
+        text: G204 # Fixed browser launchers; the URL is a single argument.

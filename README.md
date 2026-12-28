@@ -1,1 +1,88 @@
 # VergeCloud CLI
+
+[![CI](https://github.com/vergecloud/vergecloud-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/vergecloud/vergecloud-cli/actions/workflows/ci.yml)
+[![Release](https://github.com/vergecloud/vergecloud-cli/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/vergecloud/vergecloud-cli/actions/workflows/release.yml)
+[![Platforms](https://img.shields.io/badge/platforms-linux%20%7C%20macOS%20%7C%20windows%20%7C%20freebsd-042A2B)](https://github.com/vergecloud/vergecloud-cli/releases)
+
+`vergecloud` manages VergeCloud products from the command line.
+
+## Install
+
+Linux, macOS, FreeBSD and Git Bash on Windows:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.ps1 | iex
+```
+
+The script detects your system and processor, checks the download's SHA-256 checksum and installs
+without `sudo`. Run it again to update. Set `VERSION` to install a specific release, or
+`INSTALL_DIR` to choose the directory:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.sh | VERSION=1.0.0 INSTALL_DIR="$HOME/bin" sh
+```
+
+Archives and `.deb`, `.rpm` and `.apk` packages are on the
+[releases page](https://github.com/vergecloud/vergecloud-cli/releases).
+
+## Usage
+
+```sh
+vergecloud login
+vergecloud                      # open the dashboard
+vergecloud cdn domains list
+vergecloud cdn --help
+```
+
+## Dashboard
+
+Run `vergecloud` alone in a terminal to browse your domains: traffic, DNS, SSL/TLS, security and
+caching. It is read-only. The keys are listed at the bottom of the screen.
+
+## Output
+
+Results are tables with the most useful fields. Use `-o json` for every field and in scripts:
+
+```sh
+vergecloud cdn domains list -o json | jq -r '.data[].domain'
+```
+
+Set `NO_COLOR=1` to turn colours off.
+
+Deletes ask for confirmation in a terminal; add `--yes` to skip it. Scripts are not asked.
+
+## Authentication
+
+| Method | Use | How |
+| --- | --- | --- |
+| OAuth2 | People | `vergecloud login`, `vergecloud logout` |
+| API key | CI and scripts | `VERGECLOUD_API_KEY` |
+
+The API key wins when both are present. Login needs a browser on the same machine and one free
+local port out of 8976, 8977 and 8978. The session is stored, readable only by you, in
+`vergecloud/session.json` under your user config directory, and is only sent to the endpoint you
+logged in to.
+
+| Variable | Default |
+| --- | --- |
+| `VERGECLOUD_ENDPOINT` | `https://api.vergecloud.com` |
+| `VERGECLOUD_AUTH_URL` | `https://auth.vergecloud.com` |
+| `VERGECLOUD_CLIENT_ID` | Set in release builds |
+
+## Development
+
+`internal/sources/<product>/` is generated from the product's OpenAPI spec by an internal
+generator; do not edit it. To add a product, add its `Command(auth.Authorize)` to `main.go`.
+
+Branch from `dev` and open pull requests against `dev`, using
+[conventional commits](https://www.conventionalcommits.org).
+
+## License
+
+[Apache-2.0](LICENSE)
