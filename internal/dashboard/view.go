@@ -15,11 +15,13 @@ import (
 const (
 	minWidth, minHeight = 72, 20
 
-	// A 5x7 pixel font: every half block is one square pixel.
-	logo = "█   █ █▀▀▀▀ █▀▀▀▄ ▄▀▀▀▄ █▀▀▀▀ ▄▀▀▀▄ █     ▄▀▀▀▄ █   █ █▀▀▀▄\n" +
-		"█   █ █▄▄▄  █▄▄▄▀ █ ▄▄▄ █▄▄▄  █     █     █   █ █   █ █   █\n" +
-		"▀▄ ▄▀ █     █ ▀▄  █   █ █     █   ▄ █     █   █ █   █ █   █\n" +
-		"  ▀   ▀▀▀▀▀ ▀   ▀  ▀▀▀  ▀▀▀▀▀  ▀▀▀  ▀▀▀▀▀  ▀▀▀   ▀▀▀  ▀▀▀▀ "
+	// Outlined letters. Dots are outside the letters, where the background shows.
+	logo = "╭─╮╭─╮.╭───╮.╭────╮.╭────╮.╭───╮...╭───╮.╭─╮...╭────╮.╭─╮╭─╮.╭───╮.\n" +
+		"│ ││ │.│ ╭─╯.│ ╭╮ │.│ ╭──╯.│ ╭─╯...│ ╭─╯.│ │...│ ╭╮ │.│ ││ │.│ ╭╮╰╮\n" +
+		"│ ││ │.│ ╰╮..│ ╰╯╭╯.│ │╭─╮.│ ╰╮....│ │...│ │...│ ││ │.│ ││ │.│ ││ │\n" +
+		"│ ╰╯ │.│ ╭╯..│ ╭╮╰╮.│ │╰╮│.│ ╭╯....│ │...│ │...│ ││ │.│ ││ │.│ ││ │\n" +
+		"╰╮  ╭╯.│ ╰─╮.│ ││ │.│ ╰─╯│.│ ╰─╮...│ ╰─╮.│ ╰─╮.│ ╰╯ │.│ ╰╯ │.│ ╰╯╭╯\n" +
+		".╰──╯..╰───╯.╰─╯╰─╯.╰────╯.╰───╯...╰───╯.╰───╯.╰────╯.╰────╯.╰───╯."
 )
 
 // Colours of the VergeCloud logo, also used by the command help and errors of main.
@@ -74,7 +76,7 @@ func (m *model) header(w int) string {
 	}
 	if m.domain == nil {
 		host := strings.TrimPrefix(m.api.endpoint, "https://")
-		return "\n" + gradient(logo) + "\n" + spread(w, dim.Render("Edge network console · "+host), status)
+		return "\n" + banner(w) + "\n" + spread(w, dim.Render("Edge network console · "+host), status)
 	}
 	plan := dim.Render("  " + string(m.domain.Plan.Name))
 	state := paint(badge(string(m.domain.Status), m.domain.Status.on()))
@@ -373,6 +375,36 @@ func gradient(s string) string {
 			b.WriteString(lipgloss.NewStyle().Foreground(colors[min(x, len(colors)-1)]).Bold(true).Render(string(r)))
 		}
 		rows[i] = b.String()
+	}
+	return strings.Join(rows, "\n")
+}
+
+// banner is a field of characters, w wide, with the hollow name in the middle.
+func banner(w int) string {
+	const noise = "0123456789abcdef" // No symbols, as some fonts join pairs like "=>".
+	name := strings.Split(logo, "\n")
+	size := lipgloss.Width(logo)
+	left := (w - size) / 2
+	colors := lipgloss.Blend1D(size, flame...)
+	field := rail.Faint(true)
+	rows := make([]string, len(name)+2)
+	for y := range rows {
+		var letters []rune
+		if y > 0 && y <= len(name) {
+			letters = []rune(name[y-1])
+		}
+		var b strings.Builder
+		for x := range w {
+			if i := x - left; i >= 0 && i < len(letters) && letters[i] != '.' {
+				b.WriteString(lipgloss.NewStyle().Foreground(colors[i]).Bold(true).Render(string(letters[i])))
+				continue
+			}
+			// Scattered, but the same on every frame.
+			n := uint32(x+1)*2654435761 ^ uint32(y+1)*2246822519
+			n = (n ^ n>>15) * 3266489917
+			b.WriteString(field.Render(string(noise[n>>28])))
+		}
+		rows[y] = b.String()
 	}
 	return strings.Join(rows, "\n")
 }
