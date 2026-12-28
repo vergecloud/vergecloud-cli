@@ -50,9 +50,12 @@ logged in to.
 
 ## Development
 
-`internal/sources/<product>/` is generated from the product's OpenAPI spec by
-[platform-blueprints](https://github.com/vergecloud/platform-blueprints); do not edit it. To add a
-product, add its `Command(auth.Authorize)` to `main.go`.
+`internal/sources/<product>/` is generated from the product's OpenAPI spec by an internal
+generator; do not edit it. To add a product, add its `Command(auth.Authorize)` to `main.go`.
 
 Branch from `dev` and open pull requests against `dev`, using
 [conventional commits](https://www.conventionalcommits.org).
+
+## License
+
+[Apache-2.0](LICENSE)
