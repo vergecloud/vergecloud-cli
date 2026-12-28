@@ -6,6 +6,33 @@
 
 `vergecloud` manages VergeCloud products from the command line.
 
+## Install
+
+Linux, macOS, FreeBSD and Git Bash on Windows:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.ps1 | iex
+```
+
+The script detects your system and processor, checks the download's SHA-256 checksum and installs
+without `sudo`. Run it again to update. Set `VERSION` to install a specific release, or
+`INSTALL_DIR` to choose the directory:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.sh | VERSION=1.0.0 INSTALL_DIR="$HOME/bin" sh
+```
+
+Archives and `.deb`, `.rpm` and `.apk` packages are on the
+[releases page](https://github.com/vergecloud/vergecloud-cli/releases).
+
+## Usage
+
 ```sh
 vergecloud login
 vergecloud                      # open the dashboard

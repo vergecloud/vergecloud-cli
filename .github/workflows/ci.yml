@@ -44,6 +44,7 @@ jobs:
         with:
           go-version: stable
       - run: go mod tidy -diff
+      - run: sh install_test.sh
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       # ponytail: actionlint 1.7.12 does not know concurrency.queue; drop the ignore once it does.

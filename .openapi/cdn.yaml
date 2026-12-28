@@ -6791,7 +6791,7 @@ components:
         ipv4:
           type: string
           format: ipv4
-          example: "163.61.9.253"
+          example: "192.0.2.10"
         ipv6:
           type: string
           format: ipv6
