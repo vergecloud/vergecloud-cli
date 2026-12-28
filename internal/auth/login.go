@@ -22,7 +22,7 @@ import (
 )
 
 // Auth0 matches the port of loopback callbacks, so these are registered on the
-// client (vergecloud/infra, live/auth0/auth0.hcl). Keep both lists in sync.
+// client. Keep both lists in sync.
 var callbackPorts = []string{"8976", "8977", "8978"}
 
 //go:embed callback.html

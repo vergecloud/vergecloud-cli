@@ -10,7 +10,7 @@ linters:
     presets:
       - std-error-handling
     paths:
-      # Generated; fix the generator in vergecloud/platform-blueprints instead.
+      # Generated; fix the generator instead.
       - internal/sources/
     rules:
       - path: _test\.go
