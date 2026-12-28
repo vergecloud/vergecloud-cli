@@ -54,6 +54,10 @@ func kebab(s string) string {
 // Command returns the command tree of this source: operationId "a.b.index"
 // becomes "a b list". authorize adds credentials to every request.
 func Command(authorize func(*http.Request) error) *cobra.Command {
+	// Any value turns colours off (no-color.org); the terminal libraries only accept true ones.
+	if os.Getenv("NO_COLOR") != "" {
+		_ = os.Setenv("NO_COLOR", "1")
+	}
 	root := &cobra.Command{Use: sourceName, Short: "Manage " + sourceName + " resources"}
 	root.PersistentFlags().StringP("output", "o", "table", "Output format: table, or json for every field")
 	owner := map[*cobra.Command]string{}

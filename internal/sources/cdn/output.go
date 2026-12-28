@@ -287,7 +287,7 @@ func (p *printer) table(list []any, key string) {
 		cols, widths = append(cols, col), append(widths, width)
 		total += width + 3
 	}
-	if p.width > 0 {
+	if total <= p.width { // else not even the key fits in a box
 		p.box(cols)
 		return
 	}
