@@ -82,7 +82,7 @@ func TestAuth(t *testing.T) {
 		return nil
 	}
 	run := func(cmd *cobra.Command) error {
-		cmd.SetArgs(nil)
+		cmd.SetArgs([]string{}) // nil means os.Args.
 		cmd.SetErr(io.Discard)
 		cmd.SetOut(io.Discard)
 		return cmd.ExecuteContext(t.Context())
@@ -142,6 +142,9 @@ func TestAuth(t *testing.T) {
 	if h, err := authorize("https://api.test/x"); err != nil || h.Get("X-API-Key") != "key" || h.Get("Authorization") != "" {
 		t.Errorf("API key: %v %v", h, err)
 	}
+	if h, err := authorize("http://api.test/x"); err == nil || len(h) != 0 {
+		t.Errorf("API key over plain HTTP: %v %v", h, err)
+	}
 	t.Setenv("VERGECLOUD_API_KEY", "")
 
 	if err := run(LogoutCommand()); err != nil {
@@ -158,5 +161,18 @@ func TestAuth(t *testing.T) {
 	t.Setenv("VERGECLOUD_ENDPOINT", "http://api.test")
 	if err := run(LoginCommand()); err == nil {
 		t.Error("logged in for a plain HTTP endpoint")
+	}
+
+	t.Setenv("VERGECLOUD_ENDPOINT", "https://api.test")
+	t.Setenv("VERGECLOUD_AUTH_URL", "http://auth.test")
+	if _, err := newSession(); err == nil {
+		t.Error("accepted a plain HTTP auth server")
+	}
+	s.AuthURL = "http://auth.test"
+	if err := s.save(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := load(); err == nil {
+		t.Error("loaded a session with a plain HTTP auth server")
 	}
 }

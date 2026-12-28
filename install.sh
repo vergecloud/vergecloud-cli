@@ -21,7 +21,7 @@ sha256() {
 	elif command -v shasum >/dev/null; then
 		shasum -a 256 "$1" | cut -d ' ' -f 1
 	else
-		sha256 -q "$1"
+		command sha256 -q "$1" # "command" skips this function.
 	fi
 }
 

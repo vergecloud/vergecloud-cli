@@ -290,16 +290,14 @@ func (c *client) tls(ctx context.Context, name string) (any, error) {
 
 func (c *client) security(ctx context.Context, name string) (any, error) {
 	var s security
-	for path, data := range map[string]any{
-		"/firewall/" + name + "/rules":    &s.Rules,
-		"/firewall/" + name + "/settings": &s.Firewall,
-		"/waf/" + name + "/settings":      &s.WAF,
-	} {
-		if err := c.get(ctx, path, data); err != nil {
-			return nil, err
-		}
+	if err := c.get(ctx, "/firewall/"+name+"/rules", &s.Rules); err != nil {
+		return nil, err
 	}
-	return s, nil
+	if err := c.get(ctx, "/firewall/"+name+"/settings", &s.Firewall); err != nil {
+		return nil, err
+	}
+	err := c.get(ctx, "/waf/"+name+"/settings", &s.WAF)
+	return s, err
 }
 
 func (c *client) caching(ctx context.Context, name string) (any, error) {
