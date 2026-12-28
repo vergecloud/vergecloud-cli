@@ -15,9 +15,11 @@ import (
 const (
 	minWidth, minHeight = 72, 20
 
-	logo = "██  ██ ██▀▀▀ ██▀▀█▄ ▄█▀▀▀▀ ██▀▀▀ ▄█▀▀▀▀ ██    ▄█▀▀█▄ ██  ██ ██▀▀█▄\n" +
-		"██  ██ ██▀▀  ██▀▀█▄ ██ ▀██ ██▀▀  ██     ██    ██  ██ ██  ██ ██  ██\n" +
-		" ▀██▀  ██▄▄▄ ██  ██ ▀█▄▄██ ██▄▄▄ ▀█▄▄▄▄ ██▄▄▄ ▀█▄▄█▀ ▀█▄▄█▀ ██▄▄█▀"
+	// A 5x7 pixel font: every half block is one square pixel.
+	logo = "█   █ █▀▀▀▀ █▀▀▀▄ ▄▀▀▀▄ █▀▀▀▀ ▄▀▀▀▄ █     ▄▀▀▀▄ █   █ █▀▀▀▄\n" +
+		"█   █ █▄▄▄  █▄▄▄▀ █ ▄▄▄ █▄▄▄  █     █     █   █ █   █ █   █\n" +
+		"▀▄ ▄▀ █     █ ▀▄  █   █ █     █   ▄ █     █   █ █   █ █   █\n" +
+		"  ▀   ▀▀▀▀▀ ▀   ▀  ▀▀▀  ▀▀▀▀▀  ▀▀▀  ▀▀▀▀▀  ▀▀▀   ▀▀▀  ▀▀▀▀ "
 )
 
 // Colours of the VergeCloud logo, also used by the command help and errors of main.
@@ -72,7 +74,7 @@ func (m *model) header(w int) string {
 	}
 	if m.domain == nil {
 		host := strings.TrimPrefix(m.api.endpoint, "https://")
-		return "\n" + gradient(logo) + "\n\n" + spread(w, dim.Render("Edge network console · "+host), status)
+		return "\n" + gradient(logo) + "\n" + spread(w, dim.Render("Edge network console · "+host), status)
 	}
 	plan := dim.Render("  " + string(m.domain.Plan.Name))
 	state := paint(badge(string(m.domain.Status), m.domain.Status.on()))
