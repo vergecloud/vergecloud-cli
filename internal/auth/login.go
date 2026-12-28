@@ -96,7 +96,8 @@ func login(ctx context.Context, cmd *cobra.Command, conf *oauth2.Config) (*oauth
 			res.err = fmt.Errorf("login failed: %s: %s", query.Get("error"), query.Get("error_description"))
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src https://assets.vergecloud.com")
+		w.Header().Set("Referrer-Policy", "no-referrer") // The address holds the login code.
 		w.Header().Set("Cache-Control", "no-store")
 		_ = callbackPage.Execute(w, res.err == nil)
 		select {
