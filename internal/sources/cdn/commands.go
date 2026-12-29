@@ -11,6 +11,7 @@ const (
 var operations = []operation{
 	{
 		ID:      "acceleration.show",
+		Tags:    []string{unescape(`Acceleration`)},
 		Method:  "Get",
 		Path:    "/acceleration/{domain}",
 		Summary: "Get the content of acceleration settings",
@@ -18,6 +19,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "acceleration.update",
+		Tags:       []string{unescape(`Acceleration`)},
 		Method:     "Patch",
 		Path:       "/acceleration/{domain}",
 		Summary:    "Update the content of acceleration settings",
@@ -27,6 +29,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "image-resize.show",
+		Tags:    []string{unescape(`Acceleration`)},
 		Method:  "Get",
 		Path:    "/acceleration/{domain}/image-resize",
 		Summary: "Get the content of image resize settings",
@@ -34,6 +37,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "image-resize.update",
+		Tags:       []string{unescape(`Acceleration`)},
 		Method:     "Patch",
 		Path:       "/acceleration/{domain}/image-resize",
 		Summary:    "Update the content of image resize settings",
@@ -43,6 +47,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "active-health-check.destroy",
+		Tags:    []string{unescape(`Active Health Check`)},
 		Method:  "Delete",
 		Path:    "/health-checks/{domain}/{healthcheck}",
 		Summary: "Delete healthcheck",
@@ -50,6 +55,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "active-health-check.index",
+		Tags:    []string{unescape(`Active Health Check`)},
 		Method:  "Get",
 		Path:    "/health-checks/{domain}",
 		Summary: "Get Defined HealthCheck",
@@ -57,6 +63,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "active-health-check.reports.details",
+		Tags:    []string{unescape(`Active Health Check`)},
 		Method:  "Get",
 		Path:    "/health-checks/{domain}/reports/details",
 		Summary: "Get reports of a single healthcheck monitoring",
@@ -74,6 +81,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "active-health-check.reports.summary",
+		Tags:    []string{unescape(`Active Health Check`)},
 		Method:  "Get",
 		Path:    "/health-checks/{domain}/reports/summary",
 		Summary: "Get summary reports of a single healthcheck monitoring",
@@ -88,6 +96,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "active-health-check.show",
+		Tags:    []string{unescape(`Active Health Check`)},
 		Method:  "Get",
 		Path:    "/health-checks/{domain}/{healthcheck}",
 		Summary: "Get a single healthcheck",
@@ -95,6 +104,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "active-health-check.store",
+		Tags:       []string{unescape(`Active Health Check`)},
 		Method:     "Post",
 		Path:       "/health-checks/{domain}",
 		Summary:    "Store a new HealthCheck",
@@ -104,6 +114,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "active-health-check.update",
+		Tags:       []string{unescape(`Active Health Check`)},
 		Method:     "Patch",
 		Path:       "/health-checks/{domain}/{healthcheck}",
 		Summary:    "Update Health check",
@@ -113,6 +124,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "health-checks.regions.index",
+		Tags:    []string{unescape(`Active Health Check`)},
 		Method:  "Get",
 		Path:    "/health-checks/{domain}/zones",
 		Summary: "Get list of all health-check regions",
@@ -120,6 +132,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "advanced-load-balancers.destroy",
+		Tags:    []string{unescape(`Advanced Load Balancing`)},
 		Method:  "Delete",
 		Path:    "/advanced-load-balancers/{domain}/{advancedLoadBalancer}",
 		Summary: "Delete an Advanced Load Balancer",
@@ -127,6 +140,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "advanced-load-balancers.health-check.destroy",
+		Tags:    []string{unescape(`Advanced Load Balancing`)},
 		Method:  "Delete",
 		Path:    "/advanced-load-balancers/{domain}/{advancedLoadBalancer}/pools/{advancedLoadBalancerPool}/health-check",
 		Summary: "Remove a pool active health check",
@@ -134,6 +148,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "advanced-load-balancers.health-check.reports",
+		Tags:    []string{unescape(`Advanced Load Balancing`)},
 		Method:  "Get",
 		Path:    "/advanced-load-balancers/{domain}/{advancedLoadBalancer}/pools/{advancedLoadBalancerPool}/health-check/reports",
 		Summary: "Proxy current-key health-check reports",
@@ -148,6 +163,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "advanced-load-balancers.health-check.show",
+		Tags:    []string{unescape(`Advanced Load Balancing`)},
 		Method:  "Get",
 		Path:    "/advanced-load-balancers/{domain}/{advancedLoadBalancer}/pools/{advancedLoadBalancerPool}/health-check",
 		Summary: "Get a pool active health check",
@@ -155,6 +171,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "advanced-load-balancers.health-check.store",
+		Tags:         []string{unescape(`Advanced Load Balancing`)},
 		Method:       "Post",
 		Path:         "/advanced-load-balancers/{domain}/{advancedLoadBalancer}/pools/{advancedLoadBalancerPool}/health-check",
 		Summary:      "Create a pool active health check",
@@ -165,6 +182,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "advanced-load-balancers.health-check.update",
+		Tags:         []string{unescape(`Advanced Load Balancing`)},
 		Method:       "Put",
 		Path:         "/advanced-load-balancers/{domain}/{advancedLoadBalancer}/pools/{advancedLoadBalancerPool}/health-check",
 		Summary:      "Replace a pool active health check",
@@ -175,6 +193,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "advanced-load-balancers.health-status-history",
+		Tags:    []string{unescape(`Advanced Load Balancing`)},
 		Method:  "Get",
 		Path:    "/advanced-load-balancers/{domain}/{advancedLoadBalancer}/health-status-history",
 		Summary: "List Advanced Load Balancer health-status history",
@@ -190,6 +209,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "advanced-load-balancers.index",
+		Tags:    []string{unescape(`Advanced Load Balancing`)},
 		Method:  "Get",
 		Path:    "/advanced-load-balancers/{domain}",
 		Summary: "List Advanced Load Balancers",
@@ -200,6 +220,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "advanced-load-balancers.show",
+		Tags:    []string{unescape(`Advanced Load Balancing`)},
 		Method:  "Get",
 		Path:    "/advanced-load-balancers/{domain}/{advancedLoadBalancer}",
 		Summary: "Get an Advanced Load Balancer",
@@ -207,6 +228,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "advanced-load-balancers.store",
+		Tags:         []string{unescape(`Advanced Load Balancing`)},
 		Method:       "Post",
 		Path:         "/advanced-load-balancers/{domain}",
 		Summary:      "Create an Advanced Load Balancer",
@@ -217,6 +239,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "advanced-load-balancers.update",
+		Tags:         []string{unescape(`Advanced Load Balancing`)},
 		Method:       "Put",
 		Path:         "/advanced-load-balancers/{domain}/{advancedLoadBalancer}",
 		Summary:      "Replace an Advanced Load Balancer",
@@ -227,6 +250,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.aggregated.charts",
+		Tags:    []string{unescape(`Aggregated Reports`)},
 		Method:  "Get",
 		Path:    "/reports/aggregated/charts",
 		Summary: "Charts of aggregated reports for domains",
@@ -241,6 +265,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.aggregated.details",
+		Tags:    []string{unescape(`Aggregated Reports`)},
 		Method:  "Get",
 		Path:    "/reports/aggregated/details",
 		Summary: "List of aggregated reports for domains",
@@ -256,6 +281,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.aggregated.filters",
+		Tags:    []string{unescape(`Aggregated Reports`)},
 		Method:  "Get",
 		Path:    "/reports/aggregated/filters",
 		Summary: "Combined filtering data for aggregated reports",
@@ -265,6 +291,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "caching.index",
+		Tags:    []string{unescape(`Caching`)},
 		Method:  "Get",
 		Path:    "/caching/{domain}",
 		Summary: "Get caching settings",
@@ -272,6 +299,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "caching.purge",
+		Tags:       []string{unescape(`Caching`)},
 		Method:     "Post",
 		Path:       "/caching/{domain}/purge",
 		Summary:    "Purge CDN Cache",
@@ -281,6 +309,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "caching.update",
+		Tags:       []string{unescape(`Caching`)},
 		Method:     "Patch",
 		Path:       "/caching/{domain}",
 		Summary:    "Update caching settings",
@@ -290,6 +319,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "custom-pages.file.delete",
+		Tags:    []string{unescape(`Custom Pages`)},
 		Method:  "Delete",
 		Path:    "/custom-pages/{domain}/{customPageFile}",
 		Summary: "Delete a custom page file",
@@ -297,6 +327,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "custom-pages.file.show",
+		Tags:    []string{unescape(`Custom Pages`)},
 		Method:  "Get",
 		Path:    "/custom-pages/{domain}/{customPageFile}",
 		Summary: "Get custom page file details",
@@ -304,6 +335,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "custom-pages.file.update",
+		Tags:    []string{unescape(`Custom Pages`)},
 		Method:  "Post",
 		Path:    "/custom-pages/{domain}/{customPageFile}",
 		Summary: "Update a custom page file",
@@ -314,6 +346,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "custom-pages.show",
+		Tags:    []string{unescape(`Custom Pages`)},
 		Method:  "Get",
 		Path:    "/custom-pages/{domain}",
 		Summary: "Get list of custom pages",
@@ -321,6 +354,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "custom-pages.update",
+		Tags:    []string{unescape(`Custom Pages`)},
 		Method:  "Post",
 		Path:    "/custom-pages/{domain}",
 		Summary: "Update custom page",
@@ -333,6 +367,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "customer_domains.delete",
+		Tags:    []string{unescape(`Customer Domain`)},
 		Method:  "Delete",
 		Path:    "/customer-domains/{domain}/{customerDomain}",
 		Summary: "Delete customer domain",
@@ -342,6 +377,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "customer_domains.index",
+		Tags:    []string{unescape(`Customer Domain`)},
 		Method:  "Get",
 		Path:    "/customer-domains/{domain}",
 		Summary: "List customer domains",
@@ -355,6 +391,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "customer_domains.show",
+		Tags:    []string{unescape(`Customer Domain`)},
 		Method:  "Get",
 		Path:    "/customer-domains/{domain}/{customerDomain}",
 		Summary: "Get customer domain details",
@@ -362,6 +399,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "customer_domains.store",
+		Tags:         []string{unescape(`Customer Domain`)},
 		Method:       "Post",
 		Path:         "/customer-domains/{domain}",
 		Summary:      "Create new customer domain",
@@ -372,6 +410,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "customer_domains.update",
+		Tags:       []string{unescape(`Customer Domain`)},
 		Method:     "Patch",
 		Path:       "/customer-domains/{domain}/{customerDomain}",
 		Summary:    "Update customer domain",
@@ -381,6 +420,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "ddos.reprioritize",
+		Tags:       []string{unescape(`DDOS`)},
 		Method:     "Post",
 		Path:       "/ddos/{domain}/actions/reprioritize",
 		Summary:    "Change priority of DDoS rules",
@@ -390,6 +430,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ddos.rules.destroy",
+		Tags:    []string{unescape(`DDOS`)},
 		Method:  "Delete",
 		Path:    "/ddos/{domain}/rules/{id}",
 		Summary: "Delete DDoS protection rule",
@@ -397,6 +438,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ddos.rules.index",
+		Tags:    []string{unescape(`DDOS`)},
 		Method:  "Get",
 		Path:    "/ddos/{domain}/rules",
 		Summary: "Get DDoS Protection Rules",
@@ -410,6 +452,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ddos.rules.show",
+		Tags:    []string{unescape(`DDOS`)},
 		Method:  "Get",
 		Path:    "/ddos/{domain}/rules/{id}",
 		Summary: "Get DDoS protection's rule information",
@@ -417,6 +460,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "ddos.rules.store",
+		Tags:       []string{unescape(`DDOS`)},
 		Method:     "Post",
 		Path:       "/ddos/{domain}/rules",
 		Summary:    "Create new DDoS protection rule",
@@ -426,6 +470,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "ddos.rules.update",
+		Tags:       []string{unescape(`DDOS`)},
 		Method:     "Patch",
 		Path:       "/ddos/{domain}/rules/{id}",
 		Summary:    "Update the DDoS protection rule",
@@ -435,6 +480,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ddos.settings.index",
+		Tags:    []string{unescape(`DDOS`)},
 		Method:  "Get",
 		Path:    "/ddos/{domain}/settings",
 		Summary: "Get DDoS protection settings",
@@ -442,6 +488,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "ddos.settings.update",
+		Tags:       []string{unescape(`DDOS`)},
 		Method:     "Patch",
 		Path:       "/ddos/{domain}/settings",
 		Summary:    "Update domain's DDoS protection configuration",
@@ -451,6 +498,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "dns-records.cloud",
+		Tags:       []string{unescape(`DNS Management`)},
 		Method:     "Put",
 		Path:       "/dns/{domain}/records/{id}/cloud",
 		Summary:    "Toggle cloud status (To proxy or not proxy, that's the question!)",
@@ -460,6 +508,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "dns-records.destroy",
+		Tags:    []string{unescape(`DNS Management`)},
 		Method:  "Delete",
 		Path:    "/dns/{domain}/records/{id}",
 		Summary: "Remove a DNS record",
@@ -467,6 +516,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "dns-records.dns-sec.show",
+		Tags:    []string{unescape(`DNS Management`)},
 		Method:  "Get",
 		Path:    "/dns/{domain}/records/sec",
 		Summary: "Get status of DNSSEC",
@@ -474,6 +524,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "dns-records.dns-sec.update",
+		Tags:       []string{unescape(`DNS Management`)},
 		Method:     "Put",
 		Path:       "/dns/{domain}/records/sec",
 		Summary:    "Update DNSSEC status",
@@ -483,6 +534,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "dns-records.export",
+		Tags:    []string{unescape(`DNS Management`)},
 		Method:  "Get",
 		Path:    "/dns/{domain}/records/export",
 		Summary: "Export DNS records using BIND file",
@@ -490,6 +542,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "dns-records.import",
+		Tags:    []string{unescape(`DNS Management`)},
 		Method:  "Post",
 		Path:    "/dns/{domain}/records/import",
 		Summary: "Import DNS records using BIND file",
@@ -499,6 +552,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "dns-records.index",
+		Tags:    []string{unescape(`DNS Management`)},
 		Method:  "Get",
 		Path:    "/dns/{domain}/records",
 		Summary: "Get list of DNS records",
@@ -511,6 +565,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "dns-records.show",
+		Tags:    []string{unescape(`DNS Management`)},
 		Method:  "Get",
 		Path:    "/dns/{domain}/records/{id}",
 		Summary: "Get information of a record",
@@ -518,6 +573,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "dns-records.store",
+		Tags:       []string{unescape(`DNS Management`)},
 		Method:     "Post",
 		Path:       "/dns/{domain}/records",
 		Summary:    "Create new DNS record",
@@ -527,6 +583,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "dns-records.update",
+		Tags:       []string{unescape(`DNS Management`)},
 		Method:     "Put",
 		Path:       "/dns/{domain}/records/{id}",
 		Summary:    "Update a DNS record",
@@ -536,6 +593,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "domains.clone",
+		Tags:         []string{unescape(`Domain`)},
 		Method:       "Post",
 		Path:         "/domains/{domain}/clone",
 		Summary:      "Clone a domain config from another one",
@@ -546,6 +604,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.cname-setup.check",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains/{domain}/cname-setup/check",
 		Summary: "Check Cname Setup to find whether domain is activated",
@@ -553,6 +612,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.cname-setup.default",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains/{domain}/cname-setup/default",
 		Summary: "Get the domain organization default custom CNAME",
@@ -560,6 +620,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.cname-setup.reset",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Delete",
 		Path:    "/domains/{domain}/cname-setup/custom",
 		Summary: "Reset the custom record of CNAME Setup to the default value",
@@ -567,6 +628,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "domains.cname-setup.set",
+		Tags:       []string{unescape(`Domain`)},
 		Method:     "Put",
 		Path:       "/domains/{domain}/cname-setup/custom",
 		Summary:    "Set a custom record for using CNAME Setup",
@@ -576,6 +638,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.destroy",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Delete",
 		Path:    "/domains/{domain}",
 		Summary: "Remove the domain",
@@ -585,6 +648,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.glue-ips.show",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains/{domain}/glue-ips",
 		Summary: "Read the effective nameserver glue IPs for the domain",
@@ -592,6 +656,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.index",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains",
 		Summary: "Get the list of domains",
@@ -607,6 +672,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.nameservers.check",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains/{domain}/ns-keys/check",
 		Summary: "Check NS to find whether domain is activated",
@@ -614,6 +680,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.nameservers.default",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains/{domain}/ns-keys/default",
 		Summary: "Get the domain organization default NS keys",
@@ -621,6 +688,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.nameservers.optional",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Post",
 		Path:    "/domains/{domain}/ns-keys/use-optional-keys",
 		Summary: "Use optional NS keys",
@@ -628,6 +696,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.nameservers.reset",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Delete",
 		Path:    "/domains/{domain}/ns-keys",
 		Summary: "Reset custom Nameserver keys to the default values for the domain",
@@ -635,6 +704,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "domains.nameservers.set",
+		Tags:       []string{unescape(`Domain`)},
 		Method:     "Put",
 		Path:       "/domains/{domain}/ns-keys",
 		Summary:    "Set custom NS records for the domain",
@@ -644,6 +714,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.show",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains/{domain}",
 		Summary: "Get information of the domain",
@@ -651,6 +722,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "domains.store",
+		Tags:       []string{unescape(`Domain`)},
 		Method:     "Post",
 		Path:       "/domains",
 		Summary:    "Create new domain",
@@ -660,6 +732,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "redirect.show",
+		Tags:    []string{unescape(`Domain`)},
 		Method:  "Get",
 		Path:    "/domains/{domain}/redirect",
 		Summary: "Get redirect settings",
@@ -667,6 +740,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "redirect.update",
+		Tags:       []string{unescape(`Domain`)},
 		Method:     "Put",
 		Path:       "/domains/{domain}/redirect",
 		Summary:    "Update redirect settings",
@@ -676,6 +750,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "firewall.reprioritize",
+		Tags:       []string{unescape(`Firewall`)},
 		Method:     "Post",
 		Path:       "/firewall/{domain}/reprioritize",
 		Summary:    "Change priority of firewall rules",
@@ -685,6 +760,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "firewall.rules.destroy",
+		Tags:    []string{unescape(`Firewall`)},
 		Method:  "Delete",
 		Path:    "/firewall/{domain}/rules/{id}",
 		Summary: "Delete firewall rule",
@@ -692,6 +768,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "firewall.rules.index",
+		Tags:    []string{unescape(`Firewall`)},
 		Method:  "Get",
 		Path:    "/firewall/{domain}/rules",
 		Summary: "Get domain's firewall rules",
@@ -705,6 +782,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "firewall.rules.show",
+		Tags:    []string{unescape(`Firewall`)},
 		Method:  "Get",
 		Path:    "/firewall/{domain}/rules/{id}",
 		Summary: "Get firewall rule information",
@@ -712,6 +790,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "firewall.rules.store",
+		Tags:       []string{unescape(`Firewall`)},
 		Method:     "Post",
 		Path:       "/firewall/{domain}/rules",
 		Summary:    "Create new firewall rule",
@@ -721,6 +800,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "firewall.rules.update",
+		Tags:       []string{unescape(`Firewall`)},
 		Method:     "Patch",
 		Path:       "/firewall/{domain}/rules/{id}",
 		Summary:    "Update the firewall rule",
@@ -730,6 +810,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "firewall.settings.index",
+		Tags:    []string{unescape(`Firewall`)},
 		Method:  "Get",
 		Path:    "/firewall/{domain}/settings",
 		Summary: "Get domain's firewall configuration",
@@ -737,6 +818,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "firewall.settings.update",
+		Tags:       []string{unescape(`Firewall`)},
 		Method:     "Patch",
 		Path:       "/firewall/{domain}/settings",
 		Summary:    "Update domain's firewall configuration",
@@ -746,6 +828,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "firewall_templates.index",
+		Tags:    []string{unescape(`Firewall`)},
 		Method:  "Get",
 		Path:    "/firewall-templates",
 		Summary: "List firewall filter templates",
@@ -756,6 +839,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "firewall_templates.show",
+		Tags:    []string{unescape(`Firewall`)},
 		Method:  "Get",
 		Path:    "/firewall-templates/{firewallTemplate}",
 		Summary: "Get an active firewall template by ID",
@@ -763,6 +847,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.host_header_whitelists.index",
+		Tags:    []string{unescape(`Host Header Whitelist`)},
 		Method:  "Get",
 		Path:    "/host-header-whitelists/{domain}",
 		Summary: "Get Host header whitelist state",
@@ -770,6 +855,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.host_header_whitelists.remove",
+		Tags:    []string{unescape(`Host Header Whitelist`)},
 		Method:  "Delete",
 		Path:    "/host-header-whitelists/{domain}/{target_account}",
 		Summary: "Remove per-organization Host header whitelist entry",
@@ -777,6 +863,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "domains.host_header_whitelists.settings",
+		Tags:         []string{unescape(`Host Header Whitelist`)},
 		Method:       "Put",
 		Path:         "/host-header-whitelists/{domain}/settings",
 		Summary:      "Set global Host header allowlist for this domain",
@@ -787,6 +874,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "domains.host_header_whitelists.store",
+		Tags:         []string{unescape(`Host Header Whitelist`)},
 		Method:       "Post",
 		Path:         "/host-header-whitelists/{domain}",
 		Summary:      "Add per-organization Host header whitelist entry",
@@ -797,6 +885,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "lists.destroy",
+		Tags:    []string{unescape(`List`)},
 		Method:  "Delete",
 		Path:    "/lists/{id}",
 		Summary: "Delete List",
@@ -804,6 +893,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "lists.index",
+		Tags:    []string{unescape(`List`)},
 		Method:  "Get",
 		Path:    "/lists",
 		Summary: "Get the list of Lists",
@@ -817,6 +907,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "lists.items.destroy",
+		Tags:    []string{unescape(`List`)},
 		Method:  "Delete",
 		Path:    "/lists/{id}/items/{item_id}",
 		Summary: "Delete an item from the list",
@@ -824,6 +915,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "lists.items.store",
+		Tags:       []string{unescape(`List`)},
 		Method:     "Post",
 		Path:       "/lists/{id}/items",
 		Summary:    "Add new items to the list",
@@ -833,6 +925,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "lists.show",
+		Tags:    []string{unescape(`List`)},
 		Method:  "Get",
 		Path:    "/lists/{id}",
 		Summary: "Get an existing List",
@@ -840,6 +933,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "lists.store",
+		Tags:       []string{unescape(`List`)},
 		Method:     "Post",
 		Path:       "/lists",
 		Summary:    "Store new List",
@@ -849,6 +943,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "lists.update",
+		Tags:       []string{unescape(`List`)},
 		Method:     "Patch",
 		Path:       "/lists/{id}",
 		Summary:    "Update an existing List",
@@ -858,6 +953,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.destroy",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Delete",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}",
 		Summary: "Remove a load balancer",
@@ -865,6 +961,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.index",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}",
 		Summary: "Get list of load balancers",
@@ -872,6 +969,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.pools.destroy",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Delete",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}",
 		Summary: "Remove a load balancer pool",
@@ -879,6 +977,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.pools.index",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}/pools",
 		Summary: "Get the list of pools of a load balancers",
@@ -886,6 +985,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.pools.origins.destroy",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Delete",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}/origins/{loadBalancerPoolOriginId}",
 		Summary: "Remove an origin from the pool of the load balancer",
@@ -893,6 +993,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.pools.origins.index",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}/origins",
 		Summary: "Get list of origins of a pool",
@@ -900,6 +1001,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.pools.origins.show",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}/origins/{loadBalancerPoolOriginId}",
 		Summary: "Get load balancer origin information",
@@ -907,6 +1009,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.pools.origins.store",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Post",
 		Path:       "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}/origins",
 		Summary:    "Create a new origin in the pool of the load balancer",
@@ -916,6 +1019,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.pools.origins.update",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Patch",
 		Path:       "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}/origins/{loadBalancerPoolOriginId}",
 		Summary:    "Update an existing origin of the pool",
@@ -925,6 +1029,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.pools.show",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}",
 		Summary: "Get load balancer pool information",
@@ -932,6 +1037,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.pools.store",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Post",
 		Path:       "/load-balancers/{domain}/{loadBalancerId}/pools",
 		Summary:    "Create a new pool for the load balancer",
@@ -941,6 +1047,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.pools.update",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Put",
 		Path:       "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}",
 		Summary:    "Update an existing load balancer pool with origins",
@@ -950,6 +1057,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.pools.updatePool",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Patch",
 		Path:       "/load-balancers/{domain}/{loadBalancerId}/pools/{loadBalancerPoolId}",
 		Summary:    "Update an existing load balancer pool without origins",
@@ -959,6 +1067,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.prioritize_pool",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Post",
 		Path:       "/load-balancers/{domain}/{loadBalancerId}/prioritize",
 		Summary:    "Reorder the priority of load balancer pools",
@@ -968,6 +1077,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.regions",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}/regions",
 		Summary: "Get list of regions for load balancers",
@@ -975,6 +1085,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.settings.show",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}/settings",
 		Summary: "Get list of domain load balancer global settings",
@@ -982,6 +1093,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.settings.update",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Patch",
 		Path:       "/load-balancers/{domain}/settings",
 		Summary:    "Update domain's global load balancer settings",
@@ -991,6 +1103,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "load-balancers.show",
+		Tags:    []string{unescape(`Load Balancing`)},
 		Method:  "Get",
 		Path:    "/load-balancers/{domain}/{loadBalancerId}",
 		Summary: "Get load balancer information",
@@ -998,6 +1111,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.store",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Post",
 		Path:       "/load-balancers/{domain}",
 		Summary:    "Create a new load balancer",
@@ -1007,6 +1121,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "load-balancers.update",
+		Tags:       []string{unescape(`Load Balancing`)},
 		Method:     "Patch",
 		Path:       "/load-balancers/{domain}/{loadBalancerId}",
 		Summary:    "Update a load balancer",
@@ -1016,6 +1131,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "log-forwarders.destroy",
+		Tags:    []string{unescape(`Log Forwarders`)},
 		Method:  "Delete",
 		Path:    "/log-forwarders/{domain}/{logForwarderId}",
 		Summary: "Delete a log forwarder",
@@ -1023,6 +1139,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "log-forwarders.index",
+		Tags:    []string{unescape(`Log Forwarders`)},
 		Method:  "Get",
 		Path:    "/log-forwarders/{domain}",
 		Summary: "Show list of log forwarders for given domain",
@@ -1035,6 +1152,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "log-forwarders.show",
+		Tags:    []string{unescape(`Log Forwarders`)},
 		Method:  "Get",
 		Path:    "/log-forwarders/{domain}/{logForwarderId}",
 		Summary: "Show a log forwarder's details based on given id",
@@ -1042,6 +1160,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "log-forwarders.store",
+		Tags:       []string{unescape(`Log Forwarders`)},
 		Method:     "Post",
 		Path:       "/log-forwarders/{domain}",
 		Summary:    "Create new log forwarder",
@@ -1051,6 +1170,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "log-forwarders.update",
+		Tags:       []string{unescape(`Log Forwarders`)},
 		Method:     "Put",
 		Path:       "/log-forwarders/{domain}/{logForwarderId}",
 		Summary:    "Update a log forwarder",
@@ -1060,6 +1180,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "log-forwarders.update.status",
+		Tags:       []string{unescape(`Log Forwarders`)},
 		Method:     "Patch",
 		Path:       "/log-forwarders/{domain}/{logForwarderId}/status",
 		Summary:    "Update a log forwarder's status",
@@ -1069,6 +1190,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "account.firewall_rules.add_domains",
+		Tags:       []string{unescape(`Organization-level Firewall`)},
 		Method:     "Post",
 		Path:       "/account/firewall-rules/{accountFirewallRule}/domains",
 		Summary:    "Attach domains to an account-level firewall rule",
@@ -1078,6 +1200,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "account.firewall_rules.destroy",
+		Tags:    []string{unescape(`Organization-level Firewall`)},
 		Method:  "Delete",
 		Path:    "/account/firewall-rules/{accountFirewallRule}",
 		Summary: "Delete account-level firewall rule",
@@ -1085,6 +1208,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "account.firewall_rules.index",
+		Tags:    []string{unescape(`Organization-level Firewall`)},
 		Method:  "Get",
 		Path:    "/account/firewall-rules",
 		Summary: "Get account-level firewall rules",
@@ -1098,6 +1222,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "account.firewall_rules.remove_domains",
+		Tags:       []string{unescape(`Organization-level Firewall`)},
 		Method:     "Delete",
 		Path:       "/account/firewall-rules/{accountFirewallRule}/domains",
 		Summary:    "Detach domains from an account-level firewall rule",
@@ -1107,6 +1232,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "account.firewall_rules.reprioritize",
+		Tags:       []string{unescape(`Organization-level Firewall`)},
 		Method:     "Post",
 		Path:       "/account/firewall-rules/reprioritize",
 		Summary:    "Change priority of account-level firewall rules",
@@ -1116,6 +1242,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "account.firewall_rules.show",
+		Tags:    []string{unescape(`Organization-level Firewall`)},
 		Method:  "Get",
 		Path:    "/account/firewall-rules/{accountFirewallRule}",
 		Summary: "Get account-level firewall rule information",
@@ -1123,6 +1250,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "account.firewall_rules.store",
+		Tags:       []string{unescape(`Organization-level Firewall`)},
 		Method:     "Post",
 		Path:       "/account/firewall-rules",
 		Summary:    "Create new account-level firewall rule",
@@ -1132,6 +1260,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "account.firewall_rules.update",
+		Tags:       []string{unescape(`Organization-level Firewall`)},
 		Method:     "Patch",
 		Path:       "/account/firewall-rules/{accountFirewallRule}",
 		Summary:    "Update the account-level firewall rule",
@@ -1141,6 +1270,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "account.firewall_rules.valid_domains",
+		Tags:    []string{unescape(`Organization-level Firewall`)},
 		Method:  "Get",
 		Path:    "/account/firewall-rules/domains",
 		Summary: "Get domains eligible for account-level firewall rules",
@@ -1148,6 +1278,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "page-rules.destroy",
+		Tags:    []string{unescape(`Page Rule`)},
 		Method:  "Delete",
 		Path:    "/page-rules/{domain}/{id}",
 		Summary: "Delete the page-rule",
@@ -1155,6 +1286,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "page-rules.diff.show",
+		Tags:    []string{unescape(`Page Rule`)},
 		Method:  "Get",
 		Path:    "/page-rules/{domain}/{id}/diff",
 		Summary: "Get the page-rule's exceptions",
@@ -1162,6 +1294,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "page-rules.diff.update",
+		Tags:       []string{unescape(`Page Rule`)},
 		Method:     "Patch",
 		Path:       "/page-rules/{domain}/{id}/diff",
 		Summary:    "Update the page-rule's exceptions",
@@ -1171,6 +1304,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "page-rules.index",
+		Tags:    []string{unescape(`Page Rule`)},
 		Method:  "Get",
 		Path:    "/page-rules/{domain}",
 		Summary: "Get list of page-rules",
@@ -1183,6 +1317,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "page-rules.purge",
+		Tags:    []string{unescape(`Page Rule`)},
 		Method:  "Delete",
 		Path:    "/page-rules/{domain}/{id}/purge",
 		Summary: "Purge the page-rule",
@@ -1190,6 +1325,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "page-rules.show",
+		Tags:    []string{unescape(`Page Rule`)},
 		Method:  "Get",
 		Path:    "/page-rules/{domain}/{id}",
 		Summary: "Get the page-rule's information",
@@ -1197,6 +1333,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "page-rules.status.update",
+		Tags:       []string{unescape(`Page Rule`)},
 		Method:     "Patch",
 		Path:       "/page-rules/{domain}/{id}",
 		Summary:    "Toggle status of the page-rule",
@@ -1206,6 +1343,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "page-rules.store",
+		Tags:       []string{unescape(`Page Rule`)},
 		Method:     "Post",
 		Path:       "/page-rules/{domain}",
 		Summary:    "Create new page-rule",
@@ -1215,6 +1353,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "page-rules.update",
+		Tags:       []string{unescape(`Page Rule`)},
 		Method:     "Put",
 		Path:       "/page-rules/{domain}/{id}",
 		Summary:    "Update the page-rule",
@@ -1224,6 +1363,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "rate-limiting.actions.reprioritize",
+		Tags:       []string{unescape(`Rate Limiting`)},
 		Method:     "Post",
 		Path:       "/rate-limit/{domain}/reprioritize",
 		Summary:    "Change priority of Rate limiting's rules",
@@ -1233,6 +1373,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "rate-limiting.rules.destroy",
+		Tags:    []string{unescape(`Rate Limiting`)},
 		Method:  "Delete",
 		Path:    "/rate-limit/{domain}/rules/{id}",
 		Summary: "Delete Rate limiting's rule",
@@ -1240,6 +1381,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "rate-limiting.rules.index",
+		Tags:    []string{unescape(`Rate Limiting`)},
 		Method:  "Get",
 		Path:    "/rate-limit/{domain}/rules",
 		Summary: "Get Rate limiting rules",
@@ -1253,6 +1395,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "rate-limiting.rules.show",
+		Tags:    []string{unescape(`Rate Limiting`)},
 		Method:  "Get",
 		Path:    "/rate-limit/{domain}/rules/{id}",
 		Summary: "Get Rate limiting's rule information",
@@ -1260,6 +1403,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "rate-limiting.rules.store",
+		Tags:       []string{unescape(`Rate Limiting`)},
 		Method:     "Post",
 		Path:       "/rate-limit/{domain}/rules",
 		Summary:    "Store new Rate limiting rule",
@@ -1269,6 +1413,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "rate-limiting.rules.update",
+		Tags:       []string{unescape(`Rate Limiting`)},
 		Method:     "Patch",
 		Path:       "/rate-limit/{domain}/rules/{id}",
 		Summary:    "Update the Rate limiting's rule",
@@ -1278,6 +1423,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "rate-limiting.settings.index",
+		Tags:    []string{unescape(`Rate Limiting`)},
 		Method:  "Get",
 		Path:    "/rate-limit/{domain}/settings",
 		Summary: "Get Rate limiting settings",
@@ -1285,6 +1431,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "rate-limiting.settings.update",
+		Tags:       []string{unescape(`Rate Limiting`)},
 		Method:     "Patch",
 		Path:       "/rate-limit/{domain}/settings",
 		Summary:    "Update domain's Rate limiting configuration",
@@ -1294,6 +1441,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "domains.reports.download",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/domains/reports/download",
 		Summary: "Get CSV file containing the domains report",
@@ -1301,6 +1449,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.attacks.attackers",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/attacks/attackers",
 		Summary: "Get list of attackers information",
@@ -1310,6 +1459,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.attacks.index",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/attacks/detail",
 		Summary: "Get list of attacks details",
@@ -1321,6 +1471,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.attacks.map",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/attacks/geo-map",
 		Summary: "Get geo-map of attacks",
@@ -1330,6 +1481,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.attacks.show",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/attacks",
 		Summary: "Get report of attacks",
@@ -1339,6 +1491,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.attacks.uri",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/attacks/uri",
 		Summary: "Get list of URLs under attack",
@@ -1348,6 +1501,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.dns.geo",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/dns-geo",
 		Summary: "Get DNS requests as geo-map",
@@ -1359,6 +1513,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.dns.requests",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/dns-requests",
 		Summary: "Get response time report",
@@ -1370,6 +1525,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.error-logs",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/errors",
 		Summary: "Get list of errors",
@@ -1381,6 +1537,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.error-logs.chart",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/errors/chart",
 		Summary: "Get chart view of errors",
@@ -1392,6 +1549,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.response-time.index",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/response-time",
 		Summary: "Get response time report",
@@ -1404,6 +1562,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.status.index",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/status",
 		Summary: "Get status codes pie chart",
@@ -1415,6 +1574,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.status.summary",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/status/summary",
 		Summary: "Get an overview of status codes pie chart",
@@ -1426,6 +1586,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.traffics.map",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/traffics/geo-map",
 		Summary: "Get traffic as geo-map",
@@ -1438,6 +1599,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.traffics.saved",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/traffics/saved",
 		Summary: "Get traffic saved to total pie chart",
@@ -1450,6 +1612,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.traffics.total",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/traffics",
 		Summary: "Get traffic report for domain",
@@ -1462,6 +1625,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.transport_layer_proxies.traffics",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/transport-layer-proxies/{transportLayerProxyId}",
 		Summary: "Get traffic report for transport layer proxy",
@@ -1473,6 +1637,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.visitors.high-request-ips",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/high-request-ips",
 		Summary: "Get report of IPs with highest number of requests",
@@ -1486,6 +1651,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "reports.visitors.index",
+		Tags:    []string{unescape(`Reports`)},
 		Method:  "Get",
 		Path:    "/reports/{domain}/visitors",
 		Summary: "Get report of visitors for domain",
@@ -1498,6 +1664,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "response_transforms.destroy",
+		Tags:    []string{unescape(`Response Transforms`)},
 		Method:  "Delete",
 		Path:    "/response-transforms/{domain}/{responseTransform}",
 		Summary: "Delete a response transform preset",
@@ -1505,6 +1672,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "response_transforms.index",
+		Tags:    []string{unescape(`Response Transforms`)},
 		Method:  "Get",
 		Path:    "/response-transforms/{domain}",
 		Summary: "List response transform presets for the domain",
@@ -1516,6 +1684,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "response_transforms.show",
+		Tags:    []string{unescape(`Response Transforms`)},
 		Method:  "Get",
 		Path:    "/response-transforms/{domain}/{responseTransform}",
 		Summary: "Get one response transform preset by id",
@@ -1523,6 +1692,7 @@ var operations = []operation{
 	},
 	{
 		ID:           "response_transforms.store",
+		Tags:         []string{unescape(`Response Transforms`)},
 		Method:       "Post",
 		Path:         "/response-transforms/{domain}",
 		Summary:      "Create a response transform preset",
@@ -1533,6 +1703,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "response_transforms.update",
+		Tags:       []string{unescape(`Response Transforms`)},
 		Method:     "Patch",
 		Path:       "/response-transforms/{domain}/{responseTransform}",
 		Summary:    "Update a response transform preset",
@@ -1542,6 +1713,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.destroy",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Delete",
 		Path:    "/ssl/{domain}/certificates/{certificateId}",
 		Summary: "Delete an unused customer certificate",
@@ -1549,6 +1721,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.get",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Get",
 		Path:    "/ssl/{domain}/certificates/{certificateId}",
 		Summary: "Get details of an issued certificate",
@@ -1558,6 +1731,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.index",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Get",
 		Path:    "/ssl/{domain}/certificates",
 		Summary: "Get All certificates",
@@ -1567,6 +1741,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.issue",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Post",
 		Path:    "/ssl/{domain}/issue",
 		Summary: "Request for SSL Certificate Issuance",
@@ -1574,6 +1749,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.order.index",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Get",
 		Path:    "/ssl/{domain}/orders",
 		Summary: "Get All Managed certificate orders history",
@@ -1583,6 +1759,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.order.retry",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Post",
 		Path:    "/ssl/{domain}/orders/action/retry",
 		Summary: "Retry a previously `killed` order",
@@ -1590,6 +1767,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.revoke",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Post",
 		Path:    "/ssl/{domain}/certificates/{certificateId}/revoke",
 		Summary: "Revoke a server certificate",
@@ -1597,6 +1775,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.cert.store",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Post",
 		Path:    "/ssl/{domain}/certificates",
 		Summary: "Upload Certificate",
@@ -1607,6 +1786,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "ssl.index",
+		Tags:    []string{unescape(`SSL`)},
 		Method:  "Get",
 		Path:    "/ssl/{domain}",
 		Summary: "Get SSL settings",
@@ -1614,6 +1794,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "ssl.update",
+		Tags:       []string{unescape(`SSL`)},
 		Method:     "Patch",
 		Path:       "/ssl/{domain}",
 		Summary:    "Update domain's SSL settings",
@@ -1623,6 +1804,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "smart-checker.index",
+		Tags:    []string{unescape(`Smart Checker`)},
 		Method:  "Get",
 		Path:    "/smart-checker/{domain}",
 		Summary: "Show list of smart checkers for given domain",
@@ -1633,6 +1815,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "smart-checker.latest",
+		Tags:    []string{unescape(`Smart Checker`)},
 		Method:  "Get",
 		Path:    "/smart-checker/{domain}/latest",
 		Summary: "Show the latest smart checker for given domain",
@@ -1640,6 +1823,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "smart-checker.store",
+		Tags:    []string{unescape(`Smart Checker`)},
 		Method:  "Post",
 		Path:    "/smart-checker/{domain}",
 		Summary: "Create new smart checker",
@@ -1647,6 +1831,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "transport-layer-proxies.destroy",
+		Tags:    []string{unescape(`Transport Layer Proxy`)},
 		Method:  "Delete",
 		Path:    "/transport-layer-proxies/{domain}/{transportLayerProxyId}",
 		Summary: "delete a transport layer proxy",
@@ -1654,6 +1839,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "transport-layer-proxies.index",
+		Tags:    []string{unescape(`Transport Layer Proxy`)},
 		Method:  "Get",
 		Path:    "/transport-layer-proxies/{domain}",
 		Summary: "Show list of transport layer proxies for given domain",
@@ -1664,6 +1850,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "transport-layer-proxies.show",
+		Tags:    []string{unescape(`Transport Layer Proxy`)},
 		Method:  "Get",
 		Path:    "/transport-layer-proxies/{domain}/{transportLayerProxyId}",
 		Summary: "Show a transport layer proxy's details based on given id",
@@ -1671,6 +1858,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "transport-layer-proxies.store",
+		Tags:       []string{unescape(`Transport Layer Proxy`)},
 		Method:     "Post",
 		Path:       "/transport-layer-proxies/{domain}",
 		Summary:    "Create new transport layer proxy",
@@ -1680,6 +1868,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "transport-layer-proxies.update",
+		Tags:       []string{unescape(`Transport Layer Proxy`)},
 		Method:     "Put",
 		Path:       "/transport-layer-proxies/{domain}/{transportLayerProxyId}",
 		Summary:    "Update a transport layer proxy",
@@ -1689,6 +1878,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "global.waf.index",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf",
 		Summary: "Get WAF presets",
@@ -1696,6 +1886,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "global.waf.show_package",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf/packages/{packageId}",
 		Summary: "Get WAF package details",
@@ -1703,6 +1894,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "global.waf.show_package_rules",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf/packages/{packageId}/rules",
 		Summary: "Get WAF package rules details",
@@ -1714,6 +1906,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "waf.package.reprioritize",
+		Tags:       []string{unescape(`WAF`)},
 		Method:     "Post",
 		Path:       "/waf/{domain}/actions/reprioritize-package",
 		Summary:    "Change priority of WAF packages",
@@ -1723,6 +1916,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.packages.destroy",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Delete",
 		Path:    "/waf/{domain}/packages/{id}",
 		Summary: "Delete WAF package from domain",
@@ -1730,6 +1924,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.packages.index",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf/{domain}/packages",
 		Summary: "Get WAF packages",
@@ -1739,6 +1934,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.packages.rulesets.reset",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Post",
 		Path:    "/waf/{domain}/packages/{id}/rulesets/{ruleset}/reset",
 		Summary: "Reset disabled rules for one ruleset to package defaults",
@@ -1746,6 +1942,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.packages.show",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf/{domain}/packages/{id}",
 		Summary: "Get WAF package information",
@@ -1753,6 +1950,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "waf.packages.store",
+		Tags:       []string{unescape(`WAF`)},
 		Method:     "Post",
 		Path:       "/waf/{domain}/packages",
 		Summary:    "Add new WAF package to domain",
@@ -1762,6 +1960,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "waf.packages.update",
+		Tags:       []string{unescape(`WAF`)},
 		Method:     "Patch",
 		Path:       "/waf/{domain}/packages/{id}",
 		Summary:    "Update the WAF package",
@@ -1771,6 +1970,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "waf.reprioritize",
+		Tags:       []string{unescape(`WAF`)},
 		Method:     "Post",
 		Path:       "/waf/{domain}/actions/reprioritize",
 		Summary:    "Change priority of WAF rules",
@@ -1780,6 +1980,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.rules.destroy",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Delete",
 		Path:    "/waf/{domain}/rules/{id}",
 		Summary: "Delete WAF rule",
@@ -1787,6 +1988,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.rules.index",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf/{domain}/rules",
 		Summary: "Get WAF Rules",
@@ -1800,6 +2002,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.rules.show",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf/{domain}/rules/{id}",
 		Summary: "Get WAF rule information",
@@ -1807,6 +2010,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "waf.rules.store",
+		Tags:       []string{unescape(`WAF`)},
 		Method:     "Post",
 		Path:       "/waf/{domain}/rules",
 		Summary:    "Create new WAF rule",
@@ -1816,6 +2020,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "waf.rules.update",
+		Tags:       []string{unescape(`WAF`)},
 		Method:     "Patch",
 		Path:       "/waf/{domain}/rules/{id}",
 		Summary:    "Update the WAF rule",
@@ -1825,6 +2030,7 @@ var operations = []operation{
 	},
 	{
 		ID:      "waf.settings.index",
+		Tags:    []string{unescape(`WAF`)},
 		Method:  "Get",
 		Path:    "/waf/{domain}/settings",
 		Summary: "Get WAF configuration",
@@ -1832,6 +2038,7 @@ var operations = []operation{
 	},
 	{
 		ID:         "waf.settings.update",
+		Tags:       []string{unescape(`WAF`)},
 		Method:     "Patch",
 		Path:       "/waf/{domain}/settings",
 		Summary:    "Configure WAF module of the domain",

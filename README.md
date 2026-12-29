@@ -36,7 +36,7 @@ Archives and `.deb`, `.rpm` and `.apk` packages are on the
 ```sh
 vergecloud login
 vergecloud                      # open the dashboard
-vergecloud cdn domains list
+vergecloud cdn domain list
 vergecloud cdn --help
 ```
 
@@ -50,7 +50,7 @@ caching. It is read-only. The keys are listed at the bottom of the screen.
 Results are tables with the most useful fields. Use `-o json` for every field and in scripts:
 
 ```sh
-vergecloud cdn domains list -o json | jq -r '.data[].domain'
+vergecloud cdn domain list -o json | jq -r '.data[].domain'
 ```
 
 Set `NO_COLOR=1` to turn colours off.
