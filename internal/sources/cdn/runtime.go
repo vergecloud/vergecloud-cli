@@ -117,7 +117,7 @@ func Command(authorize func(*http.Request) error) *cobra.Command {
 		}
 	}
 	// Commands were once named by operationId only ("domains list"). Those names
-	// still work but are hidden; a tagged command with the same name wins.
+	// still work but are hidden, and must never run another operation.
 	for _, op := range operations {
 		cmd := root
 		for _, name := range commandPath("default", op.ID) {
@@ -126,9 +126,11 @@ func Command(authorize func(*http.Request) error) *cobra.Command {
 			next.Hidden = next.Hidden || len(cmd.Commands()) > siblings
 			cmd = next
 		}
-		if _, ok := owner[cmd]; !ok {
+		if id, ok := owner[cmd]; !ok {
 			owner[cmd] = op.ID
 			op.configure(cmd, authorize)
+		} else if id != op.ID {
+			panic(fmt.Sprintf("operation %q takes the old command name of %q: %q", id, op.ID, cmd.CommandPath()))
 		}
 	}
 	return root
