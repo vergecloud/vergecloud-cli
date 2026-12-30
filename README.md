@@ -8,24 +8,34 @@
 
 ## Install
 
+### Latest version
+
 Linux, macOS, FreeBSD and Git Bash on Windows:
 
 ```sh
-# Latest stable version
 bash <(curl -fsSL https://github.com/vergecloud/vergecloud-cli/releases/latest/download/install.sh)
-
-# Specific version, stable or beta
-bash <(curl -fsSL https://github.com/vergecloud/vergecloud-cli/releases/download/v1.0.0-beta.3/install.sh)
 ```
 
 Windows PowerShell:
 
 ```powershell
-# Latest stable version
 irm https://github.com/vergecloud/vergecloud-cli/releases/latest/download/install.ps1 | iex
+```
 
-# Specific version, stable or beta
-irm https://github.com/vergecloud/vergecloud-cli/releases/download/v1.0.0-beta.3/install.ps1 | iex
+### Specific version
+
+Replace `v1.0.0-beta.0` with any version from the [releases page](https://github.com/vergecloud/vergecloud-cli/releases).
+
+Linux, macOS, FreeBSD and Git Bash on Windows:
+
+```sh
+bash <(curl -fsSL https://github.com/vergecloud/vergecloud-cli/releases/download/v1.0.0-beta.0/install.sh)
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://github.com/vergecloud/vergecloud-cli/releases/download/v1.0.0-beta.0/install.ps1 | iex
 ```
 
 The script detects your system and processor, checks the download's SHA-256 checksum and installs
