@@ -29,13 +29,17 @@ func (t *text) UnmarshalJSON(raw []byte) error {
 	case 'n', '{', '[':
 		s = ""
 	}
-	*t = text(strings.Map(func(r rune) rune {
+	*t = text(clean(s))
+	return nil
+}
+
+func clean(s string) string {
+	return strings.Map(func(r rune) rune {
 		if unicode.IsPrint(r) {
 			return r
 		}
 		return -1
-	}, s))
-	return nil
+	}, s)
 }
 
 func (t text) on() bool { return t == "true" || t == "on" || t == "1" || t == "active" }
@@ -72,6 +76,22 @@ type record struct {
 	Value json.RawMessage `json:"value"`
 	TTL   text            `json:"ttl"`
 	Cloud text            `json:"cloud"`
+
+	Upstream text `json:"upstream_https"`
+}
+
+type recordValue struct {
+	IP          text `json:"ip"`
+	Priority    text `json:"priority"`
+	Host        text `json:"host"`
+	Target      text `json:"target"`
+	Location    text `json:"location"`
+	Domain      text `json:"domain"`
+	Tag         text `json:"tag"`
+	Value       text `json:"value"`
+	Text        text `json:"text"`
+	Certificate text `json:"certificate"`
+	Port        text `json:"port"`
 }
 
 type certificate struct {
@@ -322,32 +342,24 @@ func (c *client) load(ctx context.Context, d domain, tab int, period string) (an
 	return c.overview(ctx, name, period)
 }
 
-// target is the value of a DNS record on one line. The API sends a list for
-// A and AAAA, and an object with type-specific fields for the rest.
-func (r record) target() string {
-	type value struct {
-		IP          text `json:"ip"`
-		Priority    text `json:"priority"`
-		Host        text `json:"host"`
-		Target      text `json:"target"`
-		Location    text `json:"location"`
-		Domain      text `json:"domain"`
-		Tag         text `json:"tag"`
-		Value       text `json:"value"`
-		Text        text `json:"text"`
-		Certificate text `json:"certificate"`
-		Port        text `json:"port"`
-	}
-	var list []value
+// values decodes the value of a DNS record. The API sends a list for A and
+// AAAA, and an object with type-specific fields for the rest.
+func (r record) values() []recordValue {
+	var list []recordValue
 	if raw := bytes.TrimSpace(r.Value); len(raw) > 0 && raw[0] == '[' {
 		_ = json.Unmarshal(raw, &list)
 	} else {
-		var one value
+		var one recordValue
 		_ = json.Unmarshal(raw, &one)
 		list = append(list, one)
 	}
+	return list
+}
+
+// target is the value of a DNS record on one line.
+func (r record) target() string {
 	var out []string
-	for _, v := range list {
+	for _, v := range r.values() {
 		var parts []string
 		for _, t := range []text{v.IP, v.Priority, v.Host, v.Target, v.Location, v.Domain, v.Tag, v.Value, v.Text, v.Certificate} {
 			if t != "" {

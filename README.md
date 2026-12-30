@@ -50,6 +50,7 @@ Archives and `.deb`, `.rpm` and `.apk` packages are on the
 vergecloud login
 vergecloud                      # open the dashboard
 vergecloud cdn domains list
+vergecloud cdn checkup example.com
 vergecloud cdn --help
 ```
 
@@ -57,6 +58,12 @@ vergecloud cdn --help
 
 Run `vergecloud` alone in a terminal to browse your domains: traffic, DNS, SSL/TLS, security and
 caching. It is read-only. The keys are listed at the bottom of the screen.
+
+## Checkup
+
+`vergecloud cdn checkup <domain>` checks DNS, the website, its certificate, the origin and the
+settings of a domain, and suggests a fix for each problem. It changes nothing. Add `--verbose` for
+every DNS record and host. The exit code is 1 when a check fails, so it also works in CI.
 
 ## Output
 
