@@ -7,6 +7,8 @@ before:
     # Each release ships installers that install exactly that release.
     - mkdir -p .installers
     - sh -c 'for f in install.sh install.ps1; do sed s/__VERSION__/{{ .Version }}/ $f >.installers/$f || exit 1; done'
+    - mkdir -p .completions
+    - sh -c 'for s in bash zsh fish; do go run . completion $s >.completions/$s || exit 1; done'
 
 builds:
   - env:
@@ -42,6 +44,20 @@ nfpms:
     license: Apache-2.0
     description: Manage VergeCloud from the command line.
     formats: [deb, rpm, apk]
+    contents:
+      - src: .completions/bash
+        dst: /usr/share/bash-completion/completions/vergecloud
+      - src: .completions/fish
+        dst: /usr/share/fish/vendor_completions.d/vergecloud.fish
+      - src: .completions/zsh
+        dst: /usr/share/zsh/vendor-completions/_vergecloud
+        packager: deb
+      - src: .completions/zsh
+        dst: /usr/share/zsh/site-functions/_vergecloud
+        packager: rpm
+      - src: .completions/zsh
+        dst: /usr/share/zsh/site-functions/_vergecloud
+        packager: apk
 
 checksum:
   name_template: '{{ .ProjectName }}_{{ .Version }}_SHA256SUMS'

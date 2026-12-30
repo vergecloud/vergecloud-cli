@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"io"
 	"os"
 	"os/signal"
@@ -37,8 +38,10 @@ func main() {
 		},
 	}
 	root.AddCommand(auth.LoginCommand(), auth.LogoutCommand())
-	// One line per product; internal/sources/<product> is generated.
-	root.AddCommand(cdn.Command(auth.Authorize))
+	// One command per product; internal/sources/<product> is generated.
+	cdnCommand := cdn.Command(auth.Authorize)
+	cdnCommand.AddCommand(dashboard.CheckupCommand(auth.Authorize))
+	root.AddCommand(cdnCommand)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	err := fang.Execute(ctx, root,
@@ -47,6 +50,9 @@ func main() {
 		fang.WithoutManpage(),
 		// The default handler changes the case and punctuation of API errors.
 		fang.WithErrorHandler(func(w io.Writer, styles fang.Styles, err error) {
+			if errors.Is(err, dashboard.ErrUnhealthy) {
+				return
+			}
 			_, _ = lipgloss.Fprintln(w, styles.ErrorHeader.String()+"\n\n  "+strings.ReplaceAll(err.Error(), "\n", "\n  ")+"\n")
 		}),
 	)
