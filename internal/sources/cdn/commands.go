@@ -25,6 +25,7 @@ var operations = []operation{
 		Summary:    "Update the content of acceleration settings",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "AccelerationUpdate",
 		Params:     []param{},
 	},
 	{
@@ -43,6 +44,7 @@ var operations = []operation{
 		Summary:    "Update the content of image resize settings",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ImageResize",
 		Params:     []param{},
 	},
 	{
@@ -53,6 +55,7 @@ var operations = []operation{
 		Summary:    "Attach domains to an account-level firewall rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "AccountFirewallRuleDomainsRequest",
 		Params:     []param{},
 	},
 	{
@@ -73,8 +76,8 @@ var operations = []operation{
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
-			{Name: unescape(`order_by`), In: "query", Usage: ""},
-			{Name: unescape(`order_type`), In: "query", Usage: ""},
+			{Name: unescape(`order_by`), In: "query", Usage: "", Enum: []string{unescape(`priority`), unescape(`created_at`)}},
+			{Name: unescape(`order_type`), In: "query", Usage: "", Enum: []string{unescape(`desc`), unescape(`asc`)}},
 		},
 	},
 	{
@@ -85,6 +88,7 @@ var operations = []operation{
 		Summary:    "Detach domains from an account-level firewall rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "AccountFirewallRuleDomainsRequest",
 		Params:     []param{},
 	},
 	{
@@ -95,6 +99,7 @@ var operations = []operation{
 		Summary:    "Change priority of account-level firewall rules",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ReprioritizeRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -113,6 +118,7 @@ var operations = []operation{
 		Summary:    "Create new account-level firewall rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "AccountFirewallRule",
 		Params:     []param{},
 	},
 	{
@@ -123,6 +129,7 @@ var operations = []operation{
 		Summary:    "Update the account-level firewall rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "FirewallRuleUpdate",
 		Params:     []param{},
 	},
 	{
@@ -166,11 +173,11 @@ var operations = []operation{
 		Params: []param{
 			{Name: unescape(`name`), In: "query", Usage: "Name of the health-check", Required: true},
 			{Name: unescape(`upstream`), In: "query", Usage: "Upstream of the health-check monitoring", Required: true},
-			{Name: unescape(`type`), In: "query", Usage: "Type of reports for the health check"},
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`type`), In: "query", Usage: "Type of reports for the health check", Enum: []string{unescape(`all`), unescape(`success`), unescape(`error`)}},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
-			{Name: unescape(`direction`), In: "query", Usage: "Set the direction of sorting"},
+			{Name: unescape(`direction`), In: "query", Usage: "Set the direction of sorting", Enum: []string{unescape(`asc`), unescape(`desc`)}},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 		},
@@ -184,10 +191,10 @@ var operations = []operation{
 		Params: []param{
 			{Name: unescape(`name`), In: "query", Usage: "Name of the health-check", Required: true},
 			{Name: unescape(`upstream`), In: "query", Usage: "Upstream of the health-check monitoring", Required: true},
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
-			{Name: unescape(`direction`), In: "query", Usage: "Set the direction of sorting"},
+			{Name: unescape(`direction`), In: "query", Usage: "Set the direction of sorting", Enum: []string{unescape(`asc`), unescape(`desc`)}},
 		},
 	},
 	{
@@ -206,6 +213,7 @@ var operations = []operation{
 		Summary:    "Create a new health check",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "HealthCheck",
 		Params:     []param{},
 	},
 	{
@@ -216,6 +224,7 @@ var operations = []operation{
 		Summary:    "Update a health check",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "HealthCheck",
 		Params:     []param{},
 	},
 	{
@@ -243,7 +252,7 @@ var operations = []operation{
 		Params: []param{
 			{Name: unescape(`origin_id`), In: "query", Usage: "", Required: true},
 			{Name: unescape(`type`), In: "query", Usage: ""},
-			{Name: unescape(`direction`), In: "query", Usage: ""},
+			{Name: unescape(`direction`), In: "query", Usage: "", Enum: []string{unescape(`asc`), unescape(`desc`)}},
 			{Name: unescape(`period`), In: "query", Usage: "", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
@@ -265,6 +274,7 @@ var operations = []operation{
 		Summary:      "Create a pool active health check",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "AdvancedLoadBalancerHealthCheckWrite",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -276,6 +286,7 @@ var operations = []operation{
 		Summary:      "Replace a pool active health check",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "AdvancedLoadBalancerHealthCheckUpdate",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -288,7 +299,7 @@ var operations = []operation{
 		Params: []param{
 			{Name: unescape(`cursor`), In: "query", Usage: "Opaque base64 cursor of occurred_at|id"},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
-			{Name: unescape(`subject_type`), In: "query", Usage: ""},
+			{Name: unescape(`subject_type`), In: "query", Usage: "", Enum: []string{unescape(`origin`), unescape(`pool`), unescape(`alb`)}},
 			{Name: unescape(`pool_id`), In: "query", Usage: ""},
 			{Name: unescape(`origin_id`), In: "query", Usage: ""},
 			{Name: unescape(`from`), In: "query", Usage: ""},
@@ -322,6 +333,7 @@ var operations = []operation{
 		Summary:      "Create an Advanced Load Balancer",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "AdvancedLoadBalancerWrite",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -333,6 +345,7 @@ var operations = []operation{
 		Summary:      "Replace an Advanced Load Balancer",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "AdvancedLoadBalancerWrite",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -344,11 +357,11 @@ var operations = []operation{
 		Summary: "Charts of aggregated reports for domains",
 		Params: []param{
 			{Name: unescape(`domains`), In: "query", Usage: "Name of domains. To filter multiple domains separate them using a comma"},
-			{Name: unescape(`report_type`), In: "query", Usage: "Type of report"},
-			{Name: unescape(`category_type`), In: "query", Usage: "Category of report"},
+			{Name: unescape(`report_type`), In: "query", Usage: "Type of report", Enum: []string{unescape(`traffic`), unescape(`requests`)}},
+			{Name: unescape(`category_type`), In: "query", Usage: "Category of report", Enum: []string{unescape(`pop`), unescape(`asn`)}},
 			{Name: unescape(`pops`), In: "query", Usage: "Names of a pop sites. To filter multiple pops, separate them using a comma"},
 			{Name: unescape(`asns`), In: "query", Usage: "Numbers of ASNs. To filter multiple ASNs, separate them using a comma"},
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 		},
 	},
 	{
@@ -359,10 +372,10 @@ var operations = []operation{
 		Summary: "List of aggregated reports for domains",
 		Params: []param{
 			{Name: unescape(`domains`), In: "query", Usage: "Name of domains. To filter multiple domains separate them using a comma"},
-			{Name: unescape(`category_type`), In: "query", Usage: "Category of report"},
+			{Name: unescape(`category_type`), In: "query", Usage: "Category of report", Enum: []string{unescape(`pop`), unescape(`asn`)}},
 			{Name: unescape(`pops`), In: "query", Usage: "Names of a pop sites. To filter multiple pops, separate them using a comma"},
 			{Name: unescape(`asns`), In: "query", Usage: "Numbers of ASNs. To filter multiple ASNs, separate them using a comma"},
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 		},
@@ -385,6 +398,7 @@ var operations = []operation{
 		Summary:    "Purge CDN Cache",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "CachingPurge",
 		Params:     []param{},
 	},
 	{
@@ -403,6 +417,7 @@ var operations = []operation{
 		Summary:    "Update caching settings",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "CacheSettings",
 		Params:     []param{},
 	},
 	{
@@ -473,8 +488,8 @@ var operations = []operation{
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
-			{Name: unescape(`sort_by`), In: "query", Usage: "Sort domains by a specific field"},
-			{Name: unescape(`order`), In: "query", Usage: "Order domains in ascending or descending order"},
+			{Name: unescape(`sort_by`), In: "query", Usage: "Sort domains by a specific field", Enum: []string{unescape(`updated_at`), unescape(`status`), unescape(`name`)}},
+			{Name: unescape(`order`), In: "query", Usage: "Order domains in ascending or descending order", Enum: []string{unescape(`asc`), unescape(`desc`)}},
 		},
 	},
 	{
@@ -493,6 +508,7 @@ var operations = []operation{
 		Summary:      "Create new customer domain",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "CustomerDomainStore",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -504,6 +520,7 @@ var operations = []operation{
 		Summary:    "Update customer domain",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "CustomerDomainUpdate",
 		Params:     []param{},
 	},
 	{
@@ -514,6 +531,7 @@ var operations = []operation{
 		Summary:    "Change priority of DDoS rules",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ReprioritizeRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -534,8 +552,8 @@ var operations = []operation{
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
-			{Name: unescape(`order_by`), In: "query", Usage: ""},
-			{Name: unescape(`order_type`), In: "query", Usage: ""},
+			{Name: unescape(`order_by`), In: "query", Usage: "", Enum: []string{unescape(`priority`), unescape(`created_at`)}},
+			{Name: unescape(`order_type`), In: "query", Usage: "", Enum: []string{unescape(`desc`), unescape(`asc`)}},
 		},
 	},
 	{
@@ -554,6 +572,7 @@ var operations = []operation{
 		Summary:    "Create new DDoS protection rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DdosRule",
 		Params:     []param{},
 	},
 	{
@@ -564,6 +583,7 @@ var operations = []operation{
 		Summary:    "Update the DDoS protection rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DdosRule",
 		Params:     []param{},
 	},
 	{
@@ -582,6 +602,7 @@ var operations = []operation{
 		Summary:    "Update domain's DDoS protection configuration",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DdosSettings",
 		Params:     []param{},
 	},
 	{
@@ -592,6 +613,7 @@ var operations = []operation{
 		Summary:    "Toggle the proxy (cloud) status of a DNS record",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DnsRecordCloud",
 		Params:     []param{},
 	},
 	{
@@ -618,6 +640,7 @@ var operations = []operation{
 		Summary:    "Update DNSSEC status",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DnsSecStatus",
 		Params:     []param{},
 	},
 	{
@@ -667,6 +690,7 @@ var operations = []operation{
 		Summary:    "Create new DNS record",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DnsRecord",
 		Params:     []param{},
 	},
 	{
@@ -677,6 +701,7 @@ var operations = []operation{
 		Summary:    "Update a DNS record",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DnsRecord",
 		Params:     []param{},
 	},
 	{
@@ -687,6 +712,7 @@ var operations = []operation{
 		Summary:      "Clone a domain config from another one",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "CloneDomain",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -722,6 +748,7 @@ var operations = []operation{
 		Summary:    "Set a custom record for using CNAME Setup",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "CustomCname",
 		Params:     []param{},
 	},
 	{
@@ -752,9 +779,9 @@ var operations = []operation{
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
-			{Name: unescape(`statuses`), In: "query", Usage: "Filter domains by statuses. Accepts a single value, comma-separated values, or repeated parameters (e.g. statuses=active&statuses=inactive).", Type: "array"},
-			{Name: unescape(`sort_by`), In: "query", Usage: "Sort domains by a specific field"},
-			{Name: unescape(`order`), In: "query", Usage: "Order domains in ascending or descending order"},
+			{Name: unescape(`statuses`), In: "query", Usage: "Filter domains by statuses. Accepts a single value, comma-separated values, or repeated parameters (e.g. statuses=active&statuses=inactive).", Type: "array", Enum: []string{unescape(`active`), unescape(`inactive`)}},
+			{Name: unescape(`sort_by`), In: "query", Usage: "Sort domains by a specific field", Enum: []string{unescape(`updated_at`), unescape(`status`), unescape(`name`)}},
+			{Name: unescape(`order`), In: "query", Usage: "Order domains in ascending or descending order", Enum: []string{unescape(`asc`), unescape(`desc`)}},
 			{Name: unescape(`aggr_report`), In: "query", Usage: "Fetch only domains which have aggregated reports enabled", Type: "bool"},
 		},
 	},
@@ -798,6 +825,7 @@ var operations = []operation{
 		Summary:    "Set custom NS records for the domain",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "NsKeys",
 		Params:     []param{},
 	},
 	{
@@ -816,6 +844,7 @@ var operations = []operation{
 		Summary:    "Create new domain",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DomainStore",
 		Params:     []param{},
 	},
 	{
@@ -834,6 +863,7 @@ var operations = []operation{
 		Summary:    "Update redirect settings",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "Redirect",
 		Params:     []param{},
 	},
 	{
@@ -844,6 +874,7 @@ var operations = []operation{
 		Summary:    "Change priority of firewall rules",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ReprioritizeRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -864,8 +895,8 @@ var operations = []operation{
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
-			{Name: unescape(`order_by`), In: "query", Usage: ""},
-			{Name: unescape(`order_type`), In: "query", Usage: ""},
+			{Name: unescape(`order_by`), In: "query", Usage: "", Enum: []string{unescape(`priority`), unescape(`created_at`)}},
+			{Name: unescape(`order_type`), In: "query", Usage: "", Enum: []string{unescape(`desc`), unescape(`asc`)}},
 		},
 	},
 	{
@@ -884,6 +915,7 @@ var operations = []operation{
 		Summary:    "Create new firewall rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "FirewallRule",
 		Params:     []param{},
 	},
 	{
@@ -894,6 +926,7 @@ var operations = []operation{
 		Summary:    "Update the firewall rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "FirewallRuleUpdate",
 		Params:     []param{},
 	},
 	{
@@ -912,6 +945,7 @@ var operations = []operation{
 		Summary:    "Update domain's firewall configuration",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "FirewallSettings",
 		Params:     []param{},
 	},
 	{
@@ -957,6 +991,7 @@ var operations = []operation{
 		Summary:      "Set global Host header allowlist for this domain",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "HostHeaderWhitelistSettingsRequest",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -968,6 +1003,7 @@ var operations = []operation{
 		Summary:      "Add per-organization Host header whitelist entry",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "HostHeaderWhitelistStoreRequest",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -988,8 +1024,8 @@ var operations = []operation{
 		Params: []param{
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
-			{Name: unescape(`scope`), In: "query", Usage: ""},
-			{Name: unescape(`type`), In: "query", Usage: ""},
+			{Name: unescape(`scope`), In: "query", Usage: "", Enum: []string{unescape(`private`), unescape(`public`)}},
+			{Name: unescape(`type`), In: "query", Usage: "", Enum: []string{unescape(`ip`), unescape(`bytes`), unescape(`number`)}},
 			{Name: unescape(`name`), In: "query", Usage: ""},
 		},
 	},
@@ -1009,6 +1045,7 @@ var operations = []operation{
 		Summary:    "Add new items to the list",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ListsItemsStoreRequest",
 		Params:     []param{},
 	},
 	{
@@ -1027,6 +1064,7 @@ var operations = []operation{
 		Summary:    "Store new List",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DynamicField",
 		Params:     []param{},
 	},
 	{
@@ -1037,6 +1075,7 @@ var operations = []operation{
 		Summary:    "Update an existing List",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DynamicFieldUpdate",
 		Params:     []param{},
 	},
 	{
@@ -1103,6 +1142,7 @@ var operations = []operation{
 		Summary:    "Create a new origin in the pool of the load balancer",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancerOriginStore",
 		Params:     []param{},
 	},
 	{
@@ -1113,6 +1153,7 @@ var operations = []operation{
 		Summary:    "Update an existing origin of the pool",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancerOriginStore",
 		Params:     []param{},
 	},
 	{
@@ -1123,6 +1164,7 @@ var operations = []operation{
 		Summary:    "Update an existing load balancer pool without origins",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancerPoolStoreWithoutOrigin",
 		Params:     []param{},
 	},
 	{
@@ -1133,6 +1175,7 @@ var operations = []operation{
 		Summary:    "Reorder the priority of load balancer pools",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "PrioritizePool",
 		Params:     []param{},
 	},
 	{
@@ -1151,6 +1194,7 @@ var operations = []operation{
 		Summary:    "Create a new pool for the load balancer",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancerPoolStoreWithOrigin",
 		Params:     []param{},
 	},
 	{
@@ -1161,6 +1205,7 @@ var operations = []operation{
 		Summary:    "Update an existing load balancer pool with origins",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancerPoolStoreWithOrigin",
 		Params:     []param{},
 	},
 	{
@@ -1187,6 +1232,7 @@ var operations = []operation{
 		Summary:    "Update domain's global load balancer settings",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancerSetting",
 		Params:     []param{},
 	},
 	{
@@ -1205,6 +1251,7 @@ var operations = []operation{
 		Summary:    "Create a new load balancer",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancerStore",
 		Params:     []param{},
 	},
 	{
@@ -1215,6 +1262,7 @@ var operations = []operation{
 		Summary:    "Update a load balancer",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LoadBalancer",
 		Params:     []param{},
 	},
 	{
@@ -1235,7 +1283,7 @@ var operations = []operation{
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`name`), In: "query", Usage: "Filter log forwarders by name"},
-			{Name: unescape(`types`), In: "query", Usage: "Filter log forwarders by type", Type: "array"},
+			{Name: unescape(`types`), In: "query", Usage: "Filter log forwarders by type", Type: "array", Enum: []string{unescape(`access`), unescape(`event`), unescape(`dns`), unescape(`error`), unescape(`waf`)}},
 		},
 	},
 	{
@@ -1254,6 +1302,7 @@ var operations = []operation{
 		Summary:    "Create new log forwarder",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LogForwarder",
 		Params:     []param{},
 	},
 	{
@@ -1264,6 +1313,7 @@ var operations = []operation{
 		Summary:    "Update a log forwarder",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "LogForwarder",
 		Params:     []param{},
 	},
 	{
@@ -1274,6 +1324,7 @@ var operations = []operation{
 		Summary:    "Update a log forwarder's status",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "UpdateBooleanStatus",
 		Params:     []param{},
 	},
 	{
@@ -1300,6 +1351,7 @@ var operations = []operation{
 		Summary:    "Update the page-rule's exceptions",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "PageRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -1312,7 +1364,7 @@ var operations = []operation{
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
-			{Name: unescape(`order`), In: "query", Usage: "Sort page rules in ascending or descending order base on seq"},
+			{Name: unescape(`order`), In: "query", Usage: "Sort page rules in ascending or descending order base on seq", Enum: []string{unescape(`desc`), unescape(`asc`)}},
 		},
 	},
 	{
@@ -1339,6 +1391,7 @@ var operations = []operation{
 		Summary:    "Toggle status of the page-rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "UpdateBooleanStatus",
 		Params:     []param{},
 	},
 	{
@@ -1349,6 +1402,7 @@ var operations = []operation{
 		Summary:    "Create new page-rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "PageRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -1359,6 +1413,7 @@ var operations = []operation{
 		Summary:    "Update the page-rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "PageRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -1369,6 +1424,7 @@ var operations = []operation{
 		Summary:    "Change priority of Rate limiting's rules",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ReprioritizeRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -1389,8 +1445,8 @@ var operations = []operation{
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
-			{Name: unescape(`order_by`), In: "query", Usage: ""},
-			{Name: unescape(`order_type`), In: "query", Usage: ""},
+			{Name: unescape(`order_by`), In: "query", Usage: "", Enum: []string{unescape(`priority`), unescape(`created_at`)}},
+			{Name: unescape(`order_type`), In: "query", Usage: "", Enum: []string{unescape(`desc`), unescape(`asc`)}},
 		},
 	},
 	{
@@ -1409,6 +1465,7 @@ var operations = []operation{
 		Summary:    "Store new Rate limiting rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "RateLimitRule",
 		Params:     []param{},
 	},
 	{
@@ -1419,6 +1476,7 @@ var operations = []operation{
 		Summary:    "Update the Rate limiting's rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "RateLimitRuleUpdate",
 		Params:     []param{},
 	},
 	{
@@ -1437,6 +1495,7 @@ var operations = []operation{
 		Summary:    "Update domain's Rate limiting configuration",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "RateLimitSettings",
 		Params:     []param{},
 	},
 	{
@@ -1454,7 +1513,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/attacks/attackers",
 		Summary: "Get list of attackers information",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 		},
 	},
 	{
@@ -1464,7 +1523,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/attacks/detail",
 		Summary: "Get list of attacks details",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 		},
@@ -1476,7 +1535,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/attacks/geo-map",
 		Summary: "Get geo-map of attacks",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 		},
 	},
 	{
@@ -1486,7 +1545,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/attacks",
 		Summary: "Get report of attacks",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 		},
 	},
 	{
@@ -1496,7 +1555,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/attacks/uri",
 		Summary: "Get list of URLs under attack",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 		},
 	},
 	{
@@ -1506,7 +1565,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/dns-geo",
 		Summary: "Get DNS requests as geo-map",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 		},
@@ -1518,7 +1577,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/dns-requests",
 		Summary: "Get DNS requests report",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 		},
@@ -1530,7 +1589,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/errors",
 		Summary: "Get list of errors",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 		},
@@ -1542,7 +1601,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/errors/chart",
 		Summary: "Get chart view of errors",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 		},
@@ -1554,7 +1613,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/response-time",
 		Summary: "Get response time report",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 			{Name: unescape(`filter[subdomain]`), In: "query", Usage: ""},
@@ -1567,7 +1626,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/status",
 		Summary: "Get status codes pie chart",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 		},
@@ -1579,7 +1638,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/status/summary",
 		Summary: "Get an overview of status codes pie chart",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 		},
@@ -1591,7 +1650,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/traffics/geo-map",
 		Summary: "Get traffic as geo-map",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 			{Name: unescape(`filter[subdomain]`), In: "query", Usage: ""},
@@ -1604,7 +1663,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/traffics/saved",
 		Summary: "Get traffic saved to total pie chart",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 			{Name: unescape(`filter[subdomain]`), In: "query", Usage: ""},
@@ -1617,7 +1676,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/traffics",
 		Summary: "Get traffic report for domain",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 			{Name: unescape(`filter[subdomain]`), In: "query", Usage: ""},
@@ -1630,7 +1689,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/transport-layer-proxies/{transportLayerProxyId}",
 		Summary: "Get traffic report for transport layer proxy",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 		},
@@ -1642,7 +1701,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/high-request-ips",
 		Summary: "Get report of IPs with highest number of requests",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
@@ -1656,7 +1715,7 @@ var operations = []operation{
 		Path:    "/reports/{domain}/visitors",
 		Summary: "Get report of visitors for domain",
 		Params: []param{
-			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report."},
+			{Name: unescape(`period`), In: "query", Usage: "Select period -ending now- for report.", Enum: []string{unescape(`5m`), unescape(`1h`), unescape(`3h`), unescape(`6h`), unescape(`12h`), unescape(`24h`), unescape(`7d`), unescape(`30d`)}},
 			{Name: unescape(`since`), In: "query", Usage: ""},
 			{Name: unescape(`until`), In: "query", Usage: ""},
 			{Name: unescape(`filter[subdomain]`), In: "query", Usage: ""},
@@ -1698,6 +1757,7 @@ var operations = []operation{
 		Summary:      "Create a response transform preset",
 		HasBody:      true,
 		MediaTypes:   []string{unescape(`application/json`)},
+		Body:         "ResponseTransformStore",
 		BodyRequired: true,
 		Params:       []param{},
 	},
@@ -1709,6 +1769,7 @@ var operations = []operation{
 		Summary:    "Update a response transform preset",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ResponseTransformUpdate",
 		Params:     []param{},
 	},
 	{
@@ -1744,7 +1805,7 @@ var operations = []operation{
 		Path:    "/ssl/{domain}/orders",
 		Summary: "Get the history of managed certificate orders of one type (edge by default)",
 		Params: []param{
-			{Name: unescape(`type`), In: "query", Usage: ""},
+			{Name: unescape(`type`), In: "query", Usage: "", Enum: []string{unescape(`edge`), unescape(`origin`)}},
 		},
 	},
 	{
@@ -1800,6 +1861,7 @@ var operations = []operation{
 		Summary:    "Update domain's SSL settings",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "SslUpdate",
 		Params:     []param{},
 	},
 	{
@@ -1864,6 +1926,7 @@ var operations = []operation{
 		Summary:    "Create new transport layer proxy",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "TransportLayerProxyStore",
 		Params:     []param{},
 	},
 	{
@@ -1874,6 +1937,7 @@ var operations = []operation{
 		Summary:    "Update a transport layer proxy",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "TransportLayerProxyUpdate",
 		Params:     []param{},
 	},
 	{
@@ -1930,6 +1994,7 @@ var operations = []operation{
 		Summary:    "Change priority of WAF packages",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "WafReprioritize",
 		Params:     []param{},
 	},
 	{
@@ -1956,6 +2021,7 @@ var operations = []operation{
 		Summary:    "Add new WAF package to domain",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DomainWafPackageStore",
 		Params:     []param{},
 	},
 	{
@@ -1966,6 +2032,7 @@ var operations = []operation{
 		Summary:    "Update the WAF package",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "DomainWafPackage",
 		Params:     []param{},
 	},
 	{
@@ -1976,6 +2043,7 @@ var operations = []operation{
 		Summary:    "Change priority of WAF rules",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "ReprioritizeRuleRequest",
 		Params:     []param{},
 	},
 	{
@@ -1996,8 +2064,8 @@ var operations = []operation{
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`search`), In: "query", Usage: "Search term"},
-			{Name: unescape(`order_by`), In: "query", Usage: ""},
-			{Name: unescape(`order_type`), In: "query", Usage: ""},
+			{Name: unescape(`order_by`), In: "query", Usage: "", Enum: []string{unescape(`priority`), unescape(`created_at`)}},
+			{Name: unescape(`order_type`), In: "query", Usage: "", Enum: []string{unescape(`desc`), unescape(`asc`)}},
 		},
 	},
 	{
@@ -2016,6 +2084,7 @@ var operations = []operation{
 		Summary:    "Create new WAF rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "WafRule",
 		Params:     []param{},
 	},
 	{
@@ -2026,6 +2095,7 @@ var operations = []operation{
 		Summary:    "Update the WAF rule",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "WafRule",
 		Params:     []param{},
 	},
 	{
@@ -2044,6 +2114,438 @@ var operations = []operation{
 		Summary:    "Configure WAF module of the domain",
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
+		Body:       "WafSettings",
 		Params:     []param{},
+	},
+}
+
+// enumTypes are the types of the shared enums, which properties only refer to.
+var enumTypes = map[string]string{
+	"AccountFirewallDomainSelection": "string",
+	"CertificateType":                "string",
+	"MonitoringStatus":               "string",
+}
+
+// bodies are the writable top-level properties of the request bodies. No Type is
+// anything a flag cannot hold, passed as JSON. Properties of a oneOf or anyOf are
+// not required, alternatives exclude each other.
+var bodies = map[string][]param{
+	"AccelerationUpdate": {
+		{Name: unescape(`status`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`extensions`), In: "body", Usage: "", Type: "array", Enum: []string{unescape(`css`), unescape(`gif`), unescape(`jpeg`), unescape(`js`), unescape(`png`)}},
+	},
+	"AccountFirewallRule": {
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`filter_expr`), In: "body", Usage: "Wireshark-like filter expression", Required: true, Type: "string"},
+		{Name: unescape(`action`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`allow`), unescape(`deny`), unescape(`bypass`), unescape(`challenge`)}},
+		{Name: unescape(`priority`), In: "body", Usage: "Priority of the firewall rule", Type: "int"},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`note`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`action_details`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`domain_selection_type`), In: "body", Usage: "", Required: true, Type: enumTypes["AccountFirewallDomainSelection"], Enum: []string{unescape(`all`), unescape(`include`), unescape(`exclude`)}},
+		{Name: unescape(`domain_ids`), In: "body", Usage: "Required unless `domain_selection_type` is `all`. When `include`, only these domains are targeted; when `exclude`, these domains are skipped. ", Type: "array"},
+	},
+	"AccountFirewallRuleDomainsRequest": {
+		{Name: unescape(`domain_ids`), In: "body", Usage: "List of domain IDs to attach to or detach from the account-level firewall rule.", Required: true, Type: "array"},
+	},
+	"AdvancedLoadBalancerHealthCheckUpdate": {
+		{Name: unescape(`protocol`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`http`), unescape(`https`), unescape(`tcp`)}},
+		{Name: unescape(`agreement_rule`), In: "body", Usage: "How voting check-zone results become origin health. any: healthy if at least one voting zone passes. all: unhealthy if any voting zone fails. quorum: healthy or unhealthy only when a strict majority of pass/fail votes agree; otherwise no_data. ", Required: true, Type: "string", Enum: []string{unescape(`any`), unescape(`quorum`), unescape(`all`)}},
+		{Name: unescape(`interval_ms`), In: "body", Usage: "Probe interval in milliseconds (30s, 60s, or 120s). `(retry_count + 1) * timeout_ms` must be strictly less than this value.", Required: true, Type: "int", Enum: []string{unescape(`30000`), unescape(`60000`), unescape(`120000`)}},
+		{Name: unescape(`notify`), In: "body", Usage: "", Required: true, Type: "bool"},
+		{Name: unescape(`notification_emails`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`check_zones`), In: "body", Usage: "", Required: true, Type: ""},
+		{Name: unescape(`probe`), In: "body", Usage: "", Type: ""},
+	},
+	"AdvancedLoadBalancerHealthCheckWrite": {
+		{Name: unescape(`protocol`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`http`), unescape(`https`), unescape(`tcp`)}},
+		{Name: unescape(`agreement_rule`), In: "body", Usage: "How voting check-zone results become origin health. any: healthy if at least one voting zone passes. all: unhealthy if any voting zone fails. quorum: healthy or unhealthy only when a strict majority of pass/fail votes agree; otherwise no_data. ", Required: true, Type: "string", Enum: []string{unescape(`any`), unescape(`quorum`), unescape(`all`)}},
+		{Name: unescape(`interval_ms`), In: "body", Usage: "Probe interval in milliseconds (30s, 60s, or 120s). `(retry_count + 1) * timeout_ms` must be strictly less than this value.", Required: true, Type: "int", Enum: []string{unescape(`30000`), unescape(`60000`), unescape(`120000`)}},
+		{Name: unescape(`notify`), In: "body", Usage: "", Required: true, Type: "bool"},
+		{Name: unescape(`notification_emails`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`check_zones`), In: "body", Usage: "", Required: true, Type: ""},
+		{Name: unescape(`probe`), In: "body", Usage: "", Required: true, Type: ""},
+	},
+	"AdvancedLoadBalancerWrite": {
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`steering_mode`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`active-active`), unescape(`active-passive`)}},
+		{Name: unescape(`answer_mode`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`single`), unescape(`multi`)}},
+		{Name: unescape(`record_type`), In: "body", Usage: "The single DNS family for every managed record and origin.", Required: true, Type: "string", Enum: []string{unescape(`a`), unescape(`aaaa`)}},
+		{Name: unescape(`records`), In: "body", Usage: "", Required: true, Type: ""},
+		{Name: unescape(`pools`), In: "body", Usage: "", Required: true, Type: ""},
+	},
+	"CacheSettings": {
+		{Name: unescape(`cache_developer_mode`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`cache_consistent_uptime`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`cache_max_size`), In: "body", Usage: "Maximum size of cacheable content in bytes", Type: "int"},
+		{Name: unescape(`cache_status`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`off`), unescape(`uri`), unescape(`query_string`)}},
+		{Name: unescape(`cache_max_age`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`0s`), unescape(`1s`), unescape(`2s`), unescape(`3s`), unescape(`4s`), unescape(`5s`), unescape(`6s`), unescape(`7s`), unescape(`8s`), unescape(`9s`), unescape(`10s`), unescape(`30s`), unescape(`1m`), unescape(`3m`), unescape(`5m`), unescape(`10m`), unescape(`30m`), unescape(`45m`), unescape(`1h`), unescape(`3h`), unescape(`5h`), unescape(`10h`), unescape(`12h`), unescape(`24h`), unescape(`3d`), unescape(`7d`), unescape(`10d`), unescape(`15d`), unescape(`30d`)}},
+		{Name: unescape(`cache_page_any`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`0s`), unescape(`1s`), unescape(`2s`), unescape(`3s`), unescape(`4s`), unescape(`5s`), unescape(`6s`), unescape(`7s`), unescape(`8s`), unescape(`9s`), unescape(`10s`), unescape(`30s`), unescape(`1m`), unescape(`3m`), unescape(`5m`), unescape(`10m`), unescape(`30m`), unescape(`45m`), unescape(`1h`), unescape(`3h`), unescape(`5h`), unescape(`10h`), unescape(`12h`), unescape(`24h`), unescape(`3d`), unescape(`7d`), unescape(`10d`), unescape(`15d`), unescape(`30d`)}},
+		{Name: unescape(`cache_browser`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`default`), unescape(`0s`), unescape(`1s`), unescape(`2s`), unescape(`3s`), unescape(`4s`), unescape(`5s`), unescape(`6s`), unescape(`7s`), unescape(`8s`), unescape(`9s`), unescape(`10s`), unescape(`30s`), unescape(`1m`), unescape(`3m`), unescape(`5m`), unescape(`10m`), unescape(`30m`), unescape(`45m`), unescape(`1h`), unescape(`3h`), unescape(`5h`), unescape(`10h`), unescape(`12h`), unescape(`24h`), unescape(`3d`), unescape(`7d`), unescape(`10d`), unescape(`15d`), unescape(`30d`)}},
+		{Name: unescape(`cache_scheme`), In: "body", Usage: "To consider scheme (HTTP/HTTPs) in cache", Type: "bool"},
+		{Name: unescape(`cache_bypass_on_cookie`), In: "body", Usage: "Ignore default behavior in caching set-cookie header", Type: "bool"},
+		{Name: unescape(`cache_cookie`), In: "body", Usage: "Cookie variables to consider in cache (comma separated values)", Type: "string"},
+		{Name: unescape(`cache_args`), In: "body", Usage: "Whether the whole query string is part of the cache key, or only the arguments listed in `cache_arg`. Applies only when `cache_status` is `query_string`. It has no effect when `cache_status` is `off` or `uri`.  | `cache_args` | `cache_arg` | Cache key uses | |---|---|---| | `true` | any value | the whole query string (`cache_arg` is kept but ignored) | | `false` | `\"\"` | the whole query string | | `false` | `\"filter&sort\"` | only the `filter` and `sort` arguments |  `false` does not remove the query string from the cache key. To ignore the query string, set `cache_status` to `uri`. ", Type: "bool"},
+		{Name: unescape(`cache_arg`), In: "body", Usage: "Names of the query-string arguments to include in the cache key, separated by `&`. Used only when `cache_args` is `false` and `cache_status` is `query_string`; ignored otherwise. Requests that differ only in other arguments share a cache key only when `cache_args` is `false` and `cache_arg` is nonempty. ", Type: "string"},
+	},
+	"CachingPurge": {
+		{Name: unescape(`purge`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`all`), unescape(`individual`)}},
+		{Name: unescape(`purge_urls`), In: "body", Usage: "URLs to be purged from cache. Required if purge value is set to individual.", Type: "array"},
+	},
+	"CloneDomain": {
+		{Name: unescape(`from`), In: "body", Usage: "The domain to copy the configuration from.", Required: true, Type: "string"},
+		{Name: unescape(`sections`), In: "body", Usage: "The sections to clone. Omit it to clone every section.  - `dns_records`: DNS records, except the ones the platform manages. The nameservers   and the CNAME-setup target are never cloned. - `general`: general settings - `caching`: caching settings - `acceleration`: acceleration and image resize settings - `ssl`: SSL/TLS settings. The target keeps its certificates and certificate mode,   and a clone never turns HTTPS off. - `page_rules`: page rules - `custom_pages`: custom pages, except whether the domain is under construction - `firewall`: firewall settings and rules - `ddos`: DDoS settings and rules - `rate_limit`: rate-limit settings and rules - `waf`: WAF settings, rules and packages - `load_balancers`: load-balancing settings, and load balancers with their pools,   origins and health checks - `response_transforms`: response transforms ", Type: "array", Enum: []string{unescape(`dns_records`), unescape(`general`), unescape(`caching`), unescape(`acceleration`), unescape(`ssl`), unescape(`page_rules`), unescape(`custom_pages`), unescape(`firewall`), unescape(`ddos`), unescape(`rate_limit`), unescape(`waf`), unescape(`load_balancers`), unescape(`response_transforms`)}},
+	},
+	"CustomCname": {
+		{Name: unescape(`address`), In: "body", Usage: "", Required: true, Type: "string"},
+	},
+	"CustomerDomainStore": {
+		{Name: unescape(`domain`), In: "body", Usage: "Customer-owned domain name to register it should be a partial domain(e.g. `app.tenant.example`).", Required: true, Type: "string"},
+		{Name: unescape(`upstream`), In: "body", Usage: "Optional upstream host the customer's CNAME will target. When omitted, defaults to the provider apex. When supplied, must be either the provider apex or `<record>.<provider>` where `<record>` is a cloud-compatible DNS record (A / AAAA / CNAME / ANAME) that already exists in the provider zone. ", Type: "string"},
+		{Name: unescape(`protocol`), In: "body", Usage: "Optional edge-to-origin protocol. When omitted, inherits the provider domain's load balancing protocol. ", Type: "string", Enum: []string{unescape(`auto`), unescape(`http`), unescape(`https`)}},
+		{Name: unescape(`ssl`), In: "body", Usage: "", Type: ""},
+	},
+	"CustomerDomainUpdate": {
+		{Name: unescape(`upstream`), In: "body", Usage: "New upstream host. Same validation as on create. Omitting the field leaves the current upstream unchanged; sending `null` resets it to the provider apex. ", Type: "string"},
+		{Name: unescape(`protocol`), In: "body", Usage: "New edge-to-origin protocol. Same validation as on create. Omitting the field leaves the current protocol unchanged. ", Type: "string", Enum: []string{unescape(`auto`), unescape(`http`), unescape(`https`)}},
+		{Name: unescape(`ssl`), In: "body", Usage: "", Type: ""},
+	},
+	"DdosRule": {
+		{Name: unescape(`url_pattern`), In: "body", Usage: "- `?` matches any single character. - `*` matches any (possibly empty) sequence of characters. - `**` matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both `**a` and `b**` are invalid and will result in an error. A sequence of more than two consecutive `*` characters is also invalid. - `[...]` matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. `[0-9]` specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - `[!...]` is the negation of `[...]`, i.e. it matches any characters not in the brackets. - The metacharacters `?`, `*`, `[`, `] `can be matched by using brackets (e.g. `[?]`). When a `]` occurs immediately following `[` or `[!` then it is interpreted as being part of, rather then ending, the character set, so `]` and NOT `]` can be matched by `[]]` and `[!]]` respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. `[abc-]`. ", Type: "string"},
+		{Name: unescape(`sources`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`passthrough`), unescape(`protect`)}},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+	},
+	"DdosSettings": {
+		{Name: unescape(`protection_mode`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`off`), unescape(`cookie`), unescape(`javascript`), unescape(`captcha`)}},
+		{Name: unescape(`captcha_service`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`recaptcha`), unescape(`hcaptcha`)}},
+		{Name: unescape(`ttl`), In: "body", Usage: "Time in seconds for cookie max-age", Type: "int"},
+		{Name: unescape(`https_only`), In: "body", Usage: "Adds \"SameSite=None; Secure\" to set-cookie header", Type: "bool"},
+		{Name: unescape(`preflight`), In: "body", Usage: "", Type: ""},
+	},
+	"DnsRecord": {
+		{Name: unescape(`name`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`ttl`), In: "body", Usage: "", Type: "int", Enum: []string{unescape(`120`), unescape(`180`), unescape(`300`), unescape(`600`), unescape(`900`), unescape(`1800`), unescape(`3600`), unescape(`7200`), unescape(`18000`), unescape(`43200`), unescape(`86400`), unescape(`172800`), unescape(`432000`)}},
+		{Name: unescape(`cloud`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`upstream_https`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`default`), unescape(`auto`), unescape(`http`), unescape(`https`)}},
+		{Name: unescape(`ip_filter_mode`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`value`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`type`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`a`), unescape(`aaaa`), unescape(`ns`), unescape(`txt`), unescape(`cname`), unescape(`aname`), unescape(`mx`), unescape(`srv`), unescape(`spf`), unescape(`dkim`), unescape(`ptr`), unescape(`tlsa`), unescape(`caa`)}},
+	},
+	"DnsRecordCloud": {
+		{Name: unescape(`cloud`), In: "body", Usage: "", Required: true, Type: "bool"},
+	},
+	"DnsSecStatus": {
+		{Name: unescape(`enable`), In: "body", Usage: "Whether DNSSEC should be enabled (`true`) or disabled (`false`).", Required: true, Type: "bool"},
+		{Name: unescape(`rotate`), In: "body", Usage: "When `enable` is `true`, regenerate both ZSK and KSK signing keys and compute a new DS record. Ignored when `enable` is `false`. When `false`, existing keys are reused if already present.", Type: "bool"},
+	},
+	"DomainStore": {
+		{Name: unescape(`domain`), In: "body", Usage: "Name of the domain", Required: true, Type: "string"},
+		{Name: unescape(`domain_type`), In: "body", Usage: "If you want to register a subdomain, you can use cname setup by sending partial type", Type: "string", Enum: []string{unescape(`full`), unescape(`partial`)}},
+		{Name: unescape(`import_dns_records`), In: "body", Usage: "If set to true, Automatically creates A records for the root (@) and www, and attempts to detect and add a wildcard (*) record based on DNS resolution.", Type: "bool"},
+	},
+	"DomainWafPackage": {
+		{Name: unescape(`provider`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`params_schema`), In: "body", Usage: "JSON-schema of parameters of the package", Type: ""},
+		{Name: unescape(`disabled_rules`), In: "body", Usage: "It will be filled by default disabled rules when it's not provided", Type: "array"},
+		{Name: unescape(`disabled_rulesets`), In: "body", Usage: "It will be filled by default disabled rulesets when it's not provided", Type: "array"},
+		{Name: unescape(`params`), In: "body", Usage: "parameters of the package", Type: ""},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+	},
+	"DomainWafPackageStore": {
+		{Name: unescape(`id`), In: "body", Usage: "", Required: true, Type: "string"},
+	},
+	"DynamicField": {
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`type`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`ip`), unescape(`number`), unescape(`bytes`)}},
+		{Name: unescape(`values`), In: "body", Usage: "", Required: true, Type: ""},
+	},
+	"DynamicFieldUpdate": {
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`type`), In: "body", Usage: "Cannot be changed. When sent, it must equal the current type of the list.", Type: "string", Enum: []string{unescape(`ip`), unescape(`number`), unescape(`bytes`)}},
+	},
+	"FirewallRule": {
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`filter_expr`), In: "body", Usage: "Wireshark-like filter expression", Required: true, Type: "string"},
+		{Name: unescape(`action`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`allow`), unescape(`deny`), unescape(`bypass`), unescape(`challenge`)}},
+		{Name: unescape(`priority`), In: "body", Usage: "Priority of the firewall rule", Type: "int"},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`note`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`action_details`), In: "body", Usage: "", Type: ""},
+	},
+	"FirewallRuleUpdate": {
+		{Name: unescape(`name`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`filter_expr`), In: "body", Usage: "Wireshark-like filter expression", Type: "string"},
+		{Name: unescape(`action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`allow`), unescape(`deny`), unescape(`bypass`), unescape(`challenge`)}},
+		{Name: unescape(`priority`), In: "body", Usage: "Priority of the firewall rule", Type: "int"},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`note`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`action_details`), In: "body", Usage: "", Type: ""},
+	},
+	"FirewallSettings": {
+		{Name: unescape(`default_action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`allow`), unescape(`deny`), unescape(`drop`), unescape(`bypass`), unescape(`challenge`)}},
+		{Name: unescape(`verify_sni`), In: "body", Usage: "True to verify that SNI and hostname are equal", Type: "bool"},
+		{Name: unescape(`skip_global_whitelist`), In: "body", Usage: "Shows whether global whitelist should be skipped for the domain or not", Type: "bool"},
+		{Name: unescape(`skip_global_firewall`), In: "body", Usage: "Shows whether global firewall should be skipped for the domain or not", Type: "bool"},
+		{Name: unescape(`default_action_details`), In: "body", Usage: "", Type: ""},
+	},
+	"HealthCheck": {
+		{Name: unescape(`name`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`origin`), In: "body", Usage: "can be IP/Host when type is `upstream`, otherwise it must be a valid record ID", Type: "string"},
+		{Name: unescape(`origin_type`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`pool`)}},
+		{Name: unescape(`upstreams`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`interval`), In: "body", Usage: "In milliseconds", Type: "int", Enum: []string{unescape(`30000`), unescape(`60000`), unescape(`120000`)}},
+		{Name: unescape(`threshold`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`type`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`TCP`), unescape(`HTTP`), unescape(`HTTPS`)}},
+		{Name: unescape(`status`), In: "body", Usage: "The health-check is off or on", Type: "bool"},
+		{Name: unescape(`retries`), In: "body", Usage: "Number of immediate retries in case of a timeout", Type: "int"},
+		{Name: unescape(`zones`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`request_config`), In: "body", Usage: "", Type: ""},
+	},
+	"HostHeaderWhitelistSettingsRequest": {
+		{Name: unescape(`global`), In: "body", Usage: "If true, this domain is added to the global Host allowlist. If false, the global entry is removed.", Required: true, Type: "bool"},
+	},
+	"HostHeaderWhitelistStoreRequest": {
+		{Name: unescape(`target_account`), In: "body", Usage: "Target CDN organization to allow using this domain as `Host`. Must differ from this domain's owner organization and must be a valid organization identifier. Ignored (with `422` on `domain`) if the domain is globally whitelisted.", Required: true, Type: "string"},
+	},
+	"ImageResize": {
+		{Name: unescape(`status`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`height_by`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`width_by`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`mode`), In: "body", Usage: "Whether needs to preserve aspect ratio based on the short/long side of the image (after transforming)", Type: "string", Enum: []string{unescape(`freely`), unescape(`short-side`), unescape(`long-side`)}},
+		{Name: unescape(`mode_by`), In: "body", Usage: "Name of the variable for overriding 'mode' in query string. Acceptable values for that variable are 'f', 's', and 'l'", Type: "string"},
+		{Name: unescape(`quality_by`), In: "body", Usage: "Name of the variable for setting image quality in query string. Value should be between 1 and 100", Type: "string"},
+	},
+	"ListsItemsStoreRequest": {
+		{Name: unescape(`values`), In: "body", Usage: "", Type: ""},
+	},
+	"LoadBalancer": {
+		{Name: unescape(`name`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`status`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`method`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`failover`), unescape(`cluster_rr`), unescape(`cluster_chash`)}},
+		{Name: unescape(`time_slice`), In: "body", Usage: "Human friendly time duration for which a pool will uninterruptedly be selected in cluster_rr strategy, i.e. pools will switch once every time slice.", Type: "string"},
+	},
+	"LoadBalancerOriginStore": {
+		{Name: unescape(`id`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`name`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`status`), In: "body", Usage: "", Required: true, Type: "bool"},
+		{Name: unescape(`address`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`port`), In: "body", Usage: "", Required: true, Type: "int"},
+		{Name: unescape(`weight`), In: "body", Usage: "", Required: true, Type: "int"},
+		{Name: unescape(`protocol`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`auto`), unescape(`http`), unescape(`https`)}},
+		{Name: unescape(`host_header`), In: "body", Usage: "", Type: "string"},
+	},
+	"LoadBalancerPoolStoreWithOrigin": {
+		{Name: unescape(`id`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`status`), In: "body", Usage: "", Required: true, Type: "bool"},
+		{Name: unescape(`priority`), In: "body", Usage: "Zero means the default pool", Type: "int"},
+		{Name: unescape(`method`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`cluster_rr`), unescape(`cluster_chash`)}},
+		{Name: unescape(`grpc_status`), In: "body", Usage: "When set to true, incoming gRPC requests are forwarded using the gRPC protocol.", Type: "bool"},
+		{Name: unescape(`keepalive`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`next_upstream_tcp`), In: "body", Usage: "Try another server when the first one failed if on", Required: true, Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`next_upstream_tcp_codes`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`regions`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`origins`), In: "body", Usage: "", Type: ""},
+	},
+	"LoadBalancerPoolStoreWithoutOrigin": {
+		{Name: unescape(`id`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`name`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`status`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`priority`), In: "body", Usage: "Zero means the default pool", Type: "int"},
+		{Name: unescape(`method`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`cluster_rr`), unescape(`cluster_chash`)}},
+		{Name: unescape(`grpc_status`), In: "body", Usage: "When set to true, incoming gRPC requests are forwarded using the gRPC protocol.", Type: "bool"},
+		{Name: unescape(`keepalive`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`next_upstream_tcp`), In: "body", Usage: "Try another server when the first one failed if on", Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`next_upstream_tcp_codes`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`regions`), In: "body", Usage: "", Type: "array"},
+	},
+	"LoadBalancerSetting": {
+		{Name: unescape(`method`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`cluster_rr`), unescape(`cluster_chash`)}},
+		{Name: unescape(`next_upstream_tcp`), In: "body", Usage: "Try another server when the first one failed if on", Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`next_upstream_tcp_codes`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`protocol`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`auto`), unescape(`http`), unescape(`https`)}},
+		{Name: unescape(`grpc_status`), In: "body", Usage: "Enables gRPC proxying for this domain. When set to true, incoming gRPC requests are forwarded using the gRPC protocol. This requires upstream services to support gRPC. If disabled or unset, standard HTTP proxying is used instead.", Type: "bool"},
+		{Name: unescape(`keepalive`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`on`), unescape(`off`)}},
+		{Name: unescape(`max_fails`), In: "body", Usage: "Zero will disable failing strategy.", Type: "number"},
+		{Name: unescape(`fail_timeout`), In: "body", Usage: "Human friendly time duration.", Type: "string"},
+	},
+	"LoadBalancerStore": {
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`status`), In: "body", Usage: "", Required: true, Type: "bool"},
+		{Name: unescape(`time_slice`), In: "body", Usage: "Human friendly time duration for which a pool will uninterruptedly be selected in cluster_rr strategy, i.e. pools will switch once every time slice.", Type: "string"},
+		{Name: unescape(`method`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`failover`), unescape(`cluster_rr`), unescape(`cluster_chash`)}},
+	},
+	"LogForwarder": {
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`type`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`access`), unescape(`waf`), unescape(`dns`), unescape(`error`), unescape(`event`)}},
+		{Name: unescape(`connection_type`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`alibaba_s3`), unescape(`amazon_s3`), unescape(`custom_s3`), unescape(`loggly`), unescape(`datadog`), unescape(`syslog`), unescape(`kafka`)}},
+		{Name: unescape(`data_format_expr`), In: "body", Usage: "Expression that filters which log events are forwarded", Type: "string"},
+		{Name: unescape(`data_fields`), In: "body", Usage: "Selected log fields to include in the forwarded logs", Type: ""},
+		{Name: unescape(`mask_rules`), In: "body", Usage: "Rules for masking sensitive data in forwarded logs", Type: ""},
+		{Name: unescape(`settings`), In: "body", Usage: "", Required: true, Type: ""},
+		{Name: unescape(`status`), In: "body", Usage: "", Required: true, Type: "bool"},
+	},
+	"NsKeys": {
+		{Name: unescape(`ns_keys`), In: "body", Usage: "Desired NS hostnames for the domain, in slot order. Values are normalized before validation: surrounding whitespace is trimmed, a trailing dot is removed, and the hostname is lowercased. Duplicates after normalization are rejected.  The list must hold at least 2 entries and at most the domain's `custom_ns_limit` (default 2, raised to 3 only by an administrator). While the domain has dedicated glue pairs assigned, the number of entries must stay exactly the same - hostnames may be renamed, but a slot cannot be added or removed until an administrator releases or replaces the dedicated assignment. ", Type: "array"},
+	},
+	"PageRuleRequest": {
+		{Name: unescape(`domain_id`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`seq`), In: "body", Usage: "Order of the page-rule", Type: "int"},
+		{Name: unescape(`url_type`), In: "body", Usage: "This flag is deprecated in favor of is_protected flag", Type: "string", Enum: []string{unescape(`default`), unescape(`index`), unescape(`directory`), unescape(`extension`), unescape(`page`), unescape(`regex`)}},
+		{Name: unescape(`url`), In: "body", Usage: "URL pattern of target pages", Type: "string"},
+		{Name: unescape(`cache_level`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`off`), unescape(`uri`), unescape(`query_string`)}},
+		{Name: unescape(`waf_status`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`fw_status`), In: "body", Usage: "Shows whether firewall is enabled or not", Type: "bool"},
+		{Name: unescape(`acceleration`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`slink_status`), In: "body", Usage: "Secure link is enabled or not", Type: "bool"},
+		{Name: unescape(`status`), In: "body", Usage: "Is the page-rule enabled?", Type: "bool"},
+		{Name: unescape(`cache_max_age`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`0s`), unescape(`1s`), unescape(`2s`), unescape(`3s`), unescape(`4s`), unescape(`5s`), unescape(`6s`), unescape(`7s`), unescape(`8s`), unescape(`9s`), unescape(`10s`), unescape(`30s`), unescape(`1m`), unescape(`3m`), unescape(`5m`), unescape(`10m`), unescape(`30m`), unescape(`45m`), unescape(`1h`), unescape(`3h`), unescape(`5h`), unescape(`10h`), unescape(`12h`), unescape(`24h`), unescape(`3d`), unescape(`7d`), unescape(`10d`), unescape(`15d`), unescape(`30d`)}},
+		{Name: unescape(`cache_any`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`0s`), unescape(`1s`), unescape(`2s`), unescape(`3s`), unescape(`4s`), unescape(`5s`), unescape(`6s`), unescape(`7s`), unescape(`8s`), unescape(`9s`), unescape(`10s`), unescape(`30s`), unescape(`1m`), unescape(`3m`), unescape(`5m`), unescape(`10m`), unescape(`30m`), unescape(`45m`), unescape(`1h`), unescape(`3h`), unescape(`5h`), unescape(`10h`), unescape(`12h`), unescape(`24h`), unescape(`3d`), unescape(`7d`), unescape(`10d`), unescape(`15d`), unescape(`30d`)}},
+		{Name: unescape(`cache_cookie`), In: "body", Usage: "Cookie variables to consider in cache (comma separated values)", Type: "string"},
+		{Name: unescape(`cache_by_device_type`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`cache_args`), In: "body", Usage: "Whether the whole query string is part of the cache key, or only the arguments listed in `cache_arg`. Applies only when `cache_level` is `query_string`. It has no effect when `cache_level` is `off` or `uri`.  | `cache_args` | `cache_arg` | Cache key uses | |---|---|---| | `true` | any value | the whole query string (`cache_arg` is kept but ignored) | | `false` | `\"\"` | the whole query string | | `false` | `\"filter&sort\"` | only the `filter` and `sort` arguments |  `false` does not remove the query string from the cache key. To ignore the query string, set `cache_level` to `uri`. ", Type: "bool"},
+		{Name: unescape(`cache_arg`), In: "body", Usage: "Names of the query-string arguments to include in the cache key, separated by `&`. Used only when `cache_args` is `false` and `cache_level` is `query_string`; ignored otherwise. Requests that differ only in other arguments share a cache key only when `cache_args` is `false` and `cache_arg` is nonempty. ", Type: "string"},
+		{Name: unescape(`cache_scheme`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`cache_browser`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`default`), unescape(`0s`), unescape(`1s`), unescape(`2s`), unescape(`3s`), unescape(`4s`), unescape(`5s`), unescape(`6s`), unescape(`7s`), unescape(`8s`), unescape(`9s`), unescape(`10s`), unescape(`30s`), unescape(`1m`), unescape(`3m`), unescape(`5m`), unescape(`10m`), unescape(`30m`), unescape(`45m`), unescape(`1h`), unescape(`3h`), unescape(`5h`), unescape(`10h`), unescape(`12h`), unescape(`24h`), unescape(`3d`), unescape(`7d`), unescape(`10d`), unescape(`15d`), unescape(`30d`)}},
+		{Name: unescape(`cache_bypass_on_cookie`), In: "body", Usage: "Ignore default behavior in caching set-cookie header", Type: "bool"},
+		{Name: unescape(`cache_ignore_vary`), In: "body", Usage: "Ignore default behavior in caching vary header", Type: "bool"},
+		{Name: unescape(`origin_cache_control`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`cors_header`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`rewrite_url`), In: "body", Usage: "You cannot combine rewrite with redirect and secure link", Type: "string"},
+		{Name: unescape(`slink_secret`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`slink_md5`), In: "body", Usage: "", Type: "array", Enum: []string{unescape(`remote_addr`), unescape(`file`), unescape(`expires`), unescape(`url`), unescape(`uri`)}},
+		{Name: unescape(`load_balancer`), In: "body", Usage: "Name or ID of the load balancer", Type: "string"},
+		{Name: unescape(`edge_compute_id`), In: "body", Usage: "UUID of an edge compute. Send null to clear it, or omit the field to keep the current value. This field is in `alpha` version.", Type: "string"},
+		{Name: unescape(`cluster_status`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`image_resize`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`cluster_id`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`set_upstream_timeout`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`req_custom_headers`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`res_custom_headers`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`req_hide_headers`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`res_hide_headers`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`change_host_header_for_cname_records`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`redirect`), In: "body", Usage: "", Type: ""},
+	},
+	"PrioritizePool": {
+		{Name: unescape(`pool_id`), In: "body", Usage: "ID of the pool you want to move", Type: "string"},
+		{Name: unescape(`after_pool_id`), In: "body", Usage: "ID of the pool you want to be prior to the selected pool", Type: "string"},
+		{Name: unescape(`before_pool_id`), In: "body", Usage: "ID of the pool you want to follow the selected pool", Type: "string"},
+	},
+	"RateLimitRule": {
+		{Name: unescape(`action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`challenge`), unescape(`block`)}},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`url_pattern`), In: "body", Usage: "- `?` matches any single character. - `*` matches any (possibly empty) sequence of characters. - `**` matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both `**a` and `b**` are invalid and will result in an error. A sequence of more than two consecutive `*` characters is also invalid. - `[...]` matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. `[0-9]` specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - `[!...]` is the negation of `[...]`, i.e. it matches any characters not in the brackets. - The metacharacters `?`, `*`, `[`, `] `can be matched by using brackets (e.g. `[?]`). When a `]` occurs immediately following `[` or `[!` then it is interpreted as being part of, rather then ending, the character set, so `]` and NOT `]` can be matched by `[]]` and `[!]]` respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. `[abc-]`. ", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`exclude_sources`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`rate`), In: "body", Usage: "", Required: true, Type: "int"},
+		{Name: unescape(`burst`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`block_duration`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`time_duration`), In: "body", Usage: "", Required: true, Type: "int"},
+		{Name: unescape(`allowed_methods`), In: "body", Usage: "", Type: "array", Enum: []string{unescape(`POST`), unescape(`GET`), unescape(`PUT`), unescape(`HEAD`), unescape(`DELETE`), unescape(`OPTIONS`)}},
+		{Name: unescape(`action_details`), In: "body", Usage: "", Type: ""},
+	},
+	"RateLimitRuleUpdate": {
+		{Name: unescape(`action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`challenge`), unescape(`block`)}},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`url_pattern`), In: "body", Usage: "- `?` matches any single character. - `*` matches any (possibly empty) sequence of characters. - `**` matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both `**a` and `b**` are invalid and will result in an error. A sequence of more than two consecutive `*` characters is also invalid. - `[...]` matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. `[0-9]` specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - `[!...]` is the negation of `[...]`, i.e. it matches any characters not in the brackets. - The metacharacters `?`, `*`, `[`, `] `can be matched by using brackets (e.g. `[?]`). When a `]` occurs immediately following `[` or `[!` then it is interpreted as being part of, rather then ending, the character set, so `]` and NOT `]` can be matched by `[]]` and `[!]]` respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. `[abc-]`. ", Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`exclude_sources`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`rate`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`burst`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`block_duration`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`time_duration`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`allowed_methods`), In: "body", Usage: "", Type: "array", Enum: []string{unescape(`POST`), unescape(`GET`), unescape(`PUT`), unescape(`HEAD`), unescape(`DELETE`), unescape(`OPTIONS`)}},
+		{Name: unescape(`action_details`), In: "body", Usage: "", Type: ""},
+	},
+	"RateLimitSettings": {
+		{Name: unescape(`ddos_detection`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`exclude_sources`), In: "body", Usage: "", Type: "array"},
+	},
+	"Redirect": {
+		{Name: unescape(`f_redirect_to_www`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`off`), unescape(`www`), unescape(`root`)}},
+	},
+	"ReprioritizeRuleRequest": {
+		{Name: unescape(`rule_id`), In: "body", Usage: "ID of the rule you want to move", Required: true, Type: "string"},
+		{Name: unescape(`after_rule_id`), In: "body", Usage: "ID of the rule you want to be prior to the selected rule", Type: "string"},
+		{Name: unescape(`before_rule_id`), In: "body", Usage: "ID of the rule you want to follow the selected rule", Type: "string"},
+	},
+	"ResponseTransformStore": {
+		{Name: unescape(`seq`), In: "body", Usage: "Priority of the preset within the domain; higher values are applied first", Required: true, Type: "int"},
+		{Name: unescape(`name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`transforms`), In: "body", Usage: "", Required: true, Type: ""},
+	},
+	"ResponseTransformUpdate": {
+		{Name: unescape(`seq`), In: "body", Usage: "Priority of the preset within the domain; higher values are applied first", Type: "int"},
+		{Name: unescape(`name`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`transforms`), In: "body", Usage: "", Type: ""},
+	},
+	"SslUpdate": {
+		{Name: unescape(`fingerprint_status`), In: "body", Usage: "Whether Domain is using fingerprint or not", Type: "bool"},
+		{Name: unescape(`ssl_status`), In: "body", Usage: "Whether Domain is using ssl module or not", Type: "bool"},
+		{Name: unescape(`tls_version`), In: "body", Usage: "Minimum version of TLS. Empty ('') means default.", Type: "string", Enum: []string{unescape(``), unescape(`TLSv1`), unescape(`TLSv1.1`), unescape(`TLSv1.2`), unescape(`TLSv1.3`)}},
+		{Name: unescape(`hsts_status`), In: "body", Usage: "Whether HSTS is enabled", Type: "bool"},
+		{Name: unescape(`quic_status`), In: "body", Usage: "Whether QUIC is enabled", Type: "bool"},
+		{Name: unescape(`verify_sni`), In: "body", Usage: "When true, verify that the TLS SNI matches the requested hostname", Type: "bool"},
+		{Name: unescape(`hsts_max_age`), In: "body", Usage: "HSTS max age directive", Type: "string", Enum: []string{unescape(`1mo`), unescape(`2mo`), unescape(`3mo`), unescape(`4mo`), unescape(`5mo`), unescape(`6mo`), unescape(`12mo`), unescape(`24mo`)}},
+		{Name: unescape(`hsts_subdomain`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`hsts_preload`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`https_redirect`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`replace_http`), In: "body", Usage: "Replace HTTP with HTTPs in HTML and JS sources", Type: "bool"},
+		{Name: unescape(`certificate_key_type`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`rsa`), unescape(`ec`)}},
+		{Name: unescape(`certificate`), In: "body", Usage: "a user uploaded certificate's uuid or `managed`", Type: "string"},
+	},
+	"TransportLayerProxyStore": {
+		{Name: unescape(`app_name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`domain`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`ip`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`port`), In: "body", Usage: "", Type: "int"},
+		{Name: unescape(`proxy_protocol`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`off`), unescape(`send-proxy`), unescape(`send-proxy-v2`)}},
+		{Name: unescape(`balance_algorithm`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`roundrobin`), unescape(`leastconn`), unescape(`source`)}},
+		{Name: unescape(`servers`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`firewall_default_action`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`allow`), unescape(`deny`)}},
+		{Name: unescape(`firewalls`), In: "body", Usage: "", Type: ""},
+	},
+	"TransportLayerProxyUpdate": {
+		{Name: unescape(`app_name`), In: "body", Usage: "", Required: true, Type: "string"},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`proxy_protocol`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`off`), unescape(`send-proxy`), unescape(`send-proxy-v2`)}},
+		{Name: unescape(`balance_algorithm`), In: "body", Usage: "", Required: true, Type: "string", Enum: []string{unescape(`roundrobin`), unescape(`leastconn`), unescape(`source`)}},
+		{Name: unescape(`servers`), In: "body", Usage: "", Type: ""},
+		{Name: unescape(`firewall_default_action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`allow`), unescape(`deny`)}},
+		{Name: unescape(`firewalls`), In: "body", Usage: "", Type: ""},
+	},
+	"UpdateBooleanStatus": {
+		{Name: unescape(`status`), In: "body", Usage: "", Type: "bool"},
+	},
+	"WafReprioritize": {
+		{Name: unescape(`package_id`), In: "body", Usage: "ID of the package you want to move", Required: true, Type: "string"},
+		{Name: unescape(`after_package_id`), In: "body", Usage: "ID of the package you want to be prior to the selected package", Type: "string"},
+		{Name: unescape(`before_package_id`), In: "body", Usage: "ID of the package you want to follow the selected package", Type: "string"},
+	},
+	"WafRule": {
+		{Name: unescape(`url_pattern`), In: "body", Usage: "- `?` matches any single character. - `*` matches any (possibly empty) sequence of characters. - `**` matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both `**a` and `b**` are invalid and will result in an error. A sequence of more than two consecutive `*` characters is also invalid. - `[...]` matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. `[0-9]` specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - `[!...]` is the negation of `[...]`, i.e. it matches any characters not in the brackets. - The metacharacters `?`, `*`, `[`, `] `can be matched by using brackets (e.g. `[?]`). When a `]` occurs immediately following `[` or `[!` then it is interpreted as being part of, rather then ending, the character set, so `]` and NOT `]` can be matched by `[]]` and `[!]]` respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. `[abc-]`. ", Type: "string"},
+		{Name: unescape(`sources`), In: "body", Usage: "", Type: "array"},
+		{Name: unescape(`action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`protect`), unescape(`passthrough`)}},
+		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
+		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
+		{Name: unescape(`exceptions`), In: "body", Usage: "WAF rules to exclude for requests that match a `passthrough` rule, on top of the ones the package already disables. The other WAF rules still apply. On a `passthrough` rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A `protect` rule can't have exceptions.", Type: ""},
+	},
+	"WafSettings": {
+		{Name: unescape(`mode`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`off`), unescape(`detect`), unescape(`protect`)}},
+		{Name: unescape(`log_redaction`), In: "body", Usage: "", Type: ""},
 	},
 }
