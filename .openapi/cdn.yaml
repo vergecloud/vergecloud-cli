@@ -18,7 +18,7 @@ info:
 
     Treat API keys like passwords: keep them out of source control and revoke any key you
     no longer use or suspect has leaked.
-  version: 1.80.0-beta.0
+  version: 1.80.1-beta.0
   x-logo:
     url: "https://www.vergecloud.com/wp-content/uploads/2025/01/VergeCloud-Logo.svg"
     backgroundColor: "white"
@@ -11626,7 +11626,9 @@ components:
               the ones that are on, by their field in the SSL settings (`https_redirect`,
               `hsts_status`, `replace_http`, `quic_status`).
             - `ssl_kept_enabled`: the source doesn't serve HTTPS and the target does. A clone
-              never turns HTTPS off.
+              never turns HTTPS off. The settings that depend on HTTPS are still copied, and
+              take effect at once; `items` lists the ones that are on, by the same fields as
+              for `ssl_not_enabled_no_certificate`.
             - `ssl_certificate_mode_not_cloned`: the source's certificate mode differs from the
               target's. The target keeps its own mode, which follows its own certificates;
               `items` holds the source's mode.
