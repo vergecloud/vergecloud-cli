@@ -54,7 +54,7 @@ func TestCheckup(t *testing.T) {
 
 	run := func() *checkup {
 		t.Helper()
-		c := newCheckup("Example.com", func(*http.Request) error { return nil })
+		c := newCheckup("Example.com", newClient(func(*http.Request) error { return nil }))
 		transport := secure.Client().Transport.(*http.Transport).Clone()
 		transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
 			to := plain

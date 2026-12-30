@@ -46,7 +46,12 @@ type check struct {
 	Fix     string `json:"fix,omitempty"`
 	Command string `json:"command,omitempty"`
 	Cause   string `json:"cause,omitempty"` // ID of the failed check behind this failure.
+
+	change  change // Does the same as Command. Empty when the fix is not a single safe request.
+	problem string // Why the change could not be applied.
 }
+
+type change struct{ method, path, body string }
 
 type checkup struct {
 	api    *client
@@ -58,9 +63,9 @@ type checkup struct {
 	extra  []check // Single records and hosts, summed up in checks.
 }
 
-func newCheckup(name string, authorize func(*http.Request) error) *checkup {
+func newCheckup(name string, api *client) *checkup {
 	return &checkup{
-		api:    newClient(authorize),
+		api:    api,
 		domain: strings.ToLower(strings.TrimSuffix(name, ".")),
 		web: &http.Client{
 			Timeout:       10 * time.Second,
@@ -102,6 +107,24 @@ func (c *checkup) set(id, status, detail string, fix ...string) {
 	}
 }
 
+// offer lets the dashboard apply the fix of a check.
+func (c *checkup) offer(id, method, path, body string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.find(id).change = change{method, path, body}
+}
+
+// apply sends the change of a check and keeps the error for the screen.
+func (c *checkup) apply(ctx context.Context, k check) bool {
+	err := c.api.do(ctx, k.change.method, k.change.path, k.change.body, nil)
+	if err != nil {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		c.find(k.ID).problem = clean(err.Error())
+	}
+	return err == nil
+}
+
 func (c *checkup) add(k check) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -137,6 +160,7 @@ func (c *checkup) run(ctx context.Context) error {
 	case d.Status != "active":
 		c.set("status", failed, string(d.Status), "Finish the domain setup, then ask VergeCloud to check it again.",
 			"domains nameservers check "+c.domain)
+		c.offer("status", http.MethodGet, "/domains/"+path+"/ns-keys/check", "")
 	default:
 		c.set("status", passed, fmt.Sprintf("active, %s setup, %s plan", d.Type, d.Plan.Name))
 	}
@@ -194,12 +218,14 @@ func (c *checkup) run(ctx context.Context) error {
 // blame marks failures as the result of another one, so that one problem is
 // reported once and only its cause gets a fix.
 func (c *checkup) blame(cause string, ids ...string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if c.find(cause).Status != failed {
 		return
 	}
 	for _, id := range ids {
 		if k := c.find(id); k.Status == failed && k.Cause == "" {
-			k.Cause, k.Fix, k.Command = cause, "", ""
+			k.Cause, k.Fix, k.Command, k.change = cause, "", "", change{}
 		}
 	}
 }
@@ -408,6 +434,7 @@ func (c *checkup) redirect(ctx context.Context, site string) {
 	}
 	c.set("redirect", caution, fmt.Sprintf("HTTP %d without a redirect", resp.StatusCode),
 		"Send visitors to HTTPS.", "ssl update "+c.domain+` --data '{"https_redirect":true}'`)
+	c.offer("redirect", http.MethodPatch, "/ssl/"+url.PathEscape(c.domain), `{"https_redirect":true}`)
 }
 
 // hosts requests the other proxied names.
@@ -541,8 +568,10 @@ func (c *checkup) settings(ctx context.Context, path string) {
 		switch {
 		case !s.Status.on():
 			c.set("tls", caution, "off", "Turn on SSL.", "ssl update "+c.domain+` --data '{"ssl_status":true}'`)
+			c.offer("tls", http.MethodPatch, "/ssl/"+path, `{"ssl_status":true}`)
 		case s.Version == "TLSv1" || s.Version == "TLSv1.1":
 			c.set("tls", caution, detail, "Refuse outdated TLS versions.", "ssl update "+c.domain+` --data '{"tls_version":"TLSv1.2"}'`)
+			c.offer("tls", http.MethodPatch, "/ssl/"+path, `{"tls_version":"TLSv1.2"}`)
 		default:
 			c.set("tls", passed, detail)
 		}
@@ -566,6 +595,7 @@ func (c *checkup) settings(ctx context.Context, path string) {
 			c.set("waf", passed, string(s.WAF.Mode)+" mode")
 		} else {
 			c.set("waf", caution, "off", "Start in detect mode, which logs attacks and blocks nothing.", detect)
+			c.offer("waf", http.MethodPatch, "/waf/"+path+"/settings", `{"mode":"detect"}`)
 		}
 	})
 	wg.Go(func() {
@@ -578,6 +608,7 @@ func (c *checkup) settings(ctx context.Context, path string) {
 		case s.Development.on():
 			c.set("caching", caution, "bypassed by developer mode", "Turn off developer mode when you are done.",
 				"caching update "+c.domain+` --data '{"cache_developer_mode":false}'`)
+			c.offer("caching", http.MethodPatch, "/caching/"+path, `{"cache_developer_mode":false}`)
 		case s.Status == "off":
 			c.set("caching", caution, "off, every request goes to the origin", "Review the caching settings.", "caching get "+c.domain)
 		default:
@@ -664,21 +695,31 @@ func (c *checkup) rows(verbose bool) []check {
 // detail is the result of a check with the check that caused it.
 func (c *checkup) detail(k check) string {
 	if k.Cause != "" {
+		c.mu.Lock()
+		defer c.mu.Unlock()
 		by := c.find(k.Cause)
 		return k.Detail + " (caused by " + by.Area + " " + strings.ToLower(by.Name) + ")"
 	}
 	return k.Detail
 }
 
-// table draws the report. Frame animates the checks that are still running.
-func (c *checkup) table(rows []check, width, frame int) string {
-	marks := map[string]string{
-		passed:  good.Render("✓ pass"),
-		caution: warn.Render("! warning"),
-		failed:  bad.Bold(true).Render("✗ fail"),
-		skipped: dim.Render("○ skipped"),
-		"":      brand.Render(string([]rune("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏")[frame%10])) + dim.Render(" checking"),
+// mark is a status for the screen, coloured by paint. Frame animates a running check.
+func mark(status string, frame int) string {
+	switch status {
+	case passed:
+		return "✓ pass"
+	case caution:
+		return "! warning"
+	case failed:
+		return "✗ fail"
+	case skipped:
+		return "○ skipped"
 	}
+	return string([]rune("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏")[frame%10]) + " checking"
+}
+
+// table draws the report.
+func (c *checkup) table(rows []check, width, frame int) string {
 	t := table.New().Border(lipgloss.RoundedBorder()).BorderStyle(rail).
 		Headers("Area", "Check", "Status", "Result").
 		StyleFunc(func(row, col int) lipgloss.Style {
@@ -700,7 +741,7 @@ func (c *checkup) table(rows []check, width, frame int) string {
 			label = ""
 		}
 		area = k.Area
-		t.Row(label, k.Name, marks[k.Status], c.detail(k))
+		t.Row(label, k.Name, paint(mark(k.Status, frame)), c.detail(k))
 	}
 	out := t.String()
 	if lipgloss.Width(out) > width {
@@ -826,13 +867,26 @@ func CheckupCommand(authorize func(*http.Request) error) *cobra.Command {
 		Long: "Check DNS, the website, its certificate, the origin and the settings of a domain, and suggest fixes.\n" +
 			"It is read-only. The exit code is 1 when a check fails; warnings do not count.",
 		Args: cobra.ExactArgs(1),
+		ValidArgsFunction: func(cmd *cobra.Command, args []string, typed string) ([]string, cobra.ShellCompDirective) {
+			var names []string
+			if len(args) == 0 {
+				ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
+				defer cancel()
+				var list []domain
+				_ = newClient(authorize).get(ctx, "/domains?per_page=100&search="+url.QueryEscape(typed), &list)
+				for _, d := range list {
+					names = append(names, string(d.Name))
+				}
+			}
+			return names, cobra.ShellCompDirectiveNoFileComp
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cmd.SilenceUsage = true
 			format, _ := cmd.Flags().GetString("output")
 			if format != "table" && format != "json" {
 				return fmt.Errorf("invalid --output %q: use table or json", format)
 			}
-			c := newCheckup(args[0], authorize)
+			c := newCheckup(args[0], newClient(authorize))
 			start := time.Now()
 			out := cmd.OutOrStdout()
 			width, _, err := term.GetSize(int(os.Stdout.Fd()))

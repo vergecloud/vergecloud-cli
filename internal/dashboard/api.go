@@ -164,14 +164,21 @@ func newClient(authorize func(*http.Request) error) *client {
 	}
 }
 
-// get decodes the "data" field of a response into data.
 func (c *client) get(ctx context.Context, path string, data any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint+"/cdn/v1"+path, nil)
+	return c.do(ctx, http.MethodGet, path, "", data)
+}
+
+// do decodes the "data" field of a response into data, unless data is nil.
+func (c *client) do(ctx context.Context, method, path, body string, data any) error {
+	req, err := http.NewRequestWithContext(ctx, method, c.endpoint+"/cdn/v1"+path, strings.NewReader(body))
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "vergecloud-cli")
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	c.mu.Lock()
 	err = c.authorize(req)
 	c.mu.Unlock()
@@ -183,12 +190,15 @@ func (c *client) get(ctx context.Context, path string, data any) error {
 		return err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode/100 != 2 {
 		var body struct {
 			Message text `json:"message"`
 		}
 		_ = json.NewDecoder(resp.Body).Decode(&body)
 		return fmt.Errorf("%s (status %d)", cmp.Or(string(body.Message), "API error"), resp.StatusCode)
+	}
+	if data == nil {
+		return nil
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&struct {
 		Data any `json:"data"`

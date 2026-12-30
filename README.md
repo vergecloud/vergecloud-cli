@@ -54,15 +54,29 @@ vergecloud cdn checkup example.com
 vergecloud cdn --help
 ```
 
+## Tab completion
+
+Press Tab to complete commands and flags. The install script sets this up for bash, zsh and fish,
+and the packages include it. Bash also needs the `bash-completion` package. For other setups see
+`vergecloud completion --help`; in PowerShell, add this line to your `$PROFILE`:
+
+```powershell
+vergecloud completion powershell | Out-String | Invoke-Expression
+```
+
 ## Dashboard
 
-Run `vergecloud` alone in a terminal to browse your domains: traffic, DNS, SSL/TLS, security and
-caching. It is read-only. The keys are listed at the bottom of the screen.
+Run `vergecloud` alone in a terminal to browse your domains: traffic, DNS, SSL/TLS, security,
+caching and a checkup. The keys are listed at the bottom of the screen.
+
+The Checkup tab explains each problem. Where one setting fixes it, press `f`: the dashboard shows
+the exact command, asks for confirmation, applies it and checks again. Nothing else in the
+dashboard changes your settings.
 
 ## Checkup
 
 `vergecloud cdn checkup <domain>` checks DNS, the website, its certificate, the origin and the
-settings of a domain, and suggests a fix for each problem. It changes nothing. Add `--verbose` for
+settings of a domain, and suggests a fix for each problem. The command changes nothing. Add `--verbose` for
 every DNS record and host. The exit code is 1 when a check fails, so it also works in CI.
 
 ## Output
