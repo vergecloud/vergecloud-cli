@@ -2,6 +2,12 @@ version: 2
 
 project_name: vergecloud
 
+before:
+  hooks:
+    # Each release ships installers that install exactly that release.
+    - mkdir -p .installers
+    - sh -c 'for f in install.sh install.ps1; do sed s/__VERSION__/{{ .Version }}/ $f >.installers/$f || exit 1; done'
+
 builds:
   - env:
       - CGO_ENABLED=0
@@ -49,6 +55,8 @@ release:
   use_existing_draft: true
   replace_existing_artifacts: true
   prerelease: auto
+  extra_files:
+    - glob: .installers/*
 
 # Must stay enabled: `disable: true` also drops notes passed with --release-notes.
 changelog:

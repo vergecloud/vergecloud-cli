@@ -27,6 +27,7 @@ import (
 
 type operation struct {
 	ID, Method, Path, Summary string
+	Tags                      []string
 	HasBody, BodyRequired     bool
 	MediaTypes                []string // declared for the body
 	Params                    []param
@@ -51,34 +52,69 @@ func kebab(s string) string {
 	return strings.Trim(nonWord.ReplaceAllString(strings.ToLower(s), "-"), "-")
 }
 
-// Command returns the command tree of this source: operationId "a.b.index"
-// becomes "a b list". authorize adds credentials to every request.
+// repeats reports whether every word of an operationId segment is in the tag:
+// "load-balancers" repeats "Load Balancing".
+// ponytail: words match on their first four letters; a wrong match that hides
+// a command panics in TestCommandTree, use a real stemmer if that happens.
+func repeats(segment, tag string) bool {
+	stem := func(word string) string { return word[:min(len(word), 4)] }
+	stems := map[string]bool{}
+	for _, word := range strings.Split(kebab(tag), "-") {
+		stems[stem(word)] = true
+	}
+	for _, word := range strings.Split(kebab(segment), "-") {
+		if !stems[stem(word)] {
+			return false
+		}
+	}
+	return true
+}
+
+// commandPath groups by tag, as the SDKs do: "domains.index" tagged "Domain"
+// is "domain list". Segments that repeat the tag are dropped, except the last.
+func commandPath(tag, id string) []string {
+	var path []string
+	if tag != "default" { // the generator's tag for untagged operations
+		path = append(path, kebab(tag))
+	}
+	parts := strings.Split(id, ".")
+	last := len(parts) - 1
+	for _, part := range parts[:last] {
+		if tag == "default" || !repeats(part, tag) {
+			path = append(path, kebab(part))
+		}
+	}
+	name := kebab(parts[last])
+	if verb, ok := verbs[name]; ok {
+		name = verb
+	}
+	return append(path, name)
+}
+
+// Command returns the command tree of this source. authorize adds credentials to every request.
 func Command(authorize func(*http.Request) error) *cobra.Command {
 	// Any value turns colours off (no-color.org); the terminal libraries only accept true ones.
 	if os.Getenv("NO_COLOR") != "" {
 		_ = os.Setenv("NO_COLOR", "1")
 	}
-	root := &cobra.Command{Use: sourceName, Short: "Manage " + sourceName + " resources"}
+	root := group(sourceName, "Manage "+sourceName+" resources")
 	root.PersistentFlags().StringP("output", "o", "table", "Output format: table, or json for every field")
 	owner := map[*cobra.Command]string{}
 	for _, op := range operations {
-		cmd := root
-		parts := strings.Split(op.ID, ".")
-		for i, part := range parts {
-			name := kebab(part)
-			if verb, ok := verbs[name]; ok && i == len(parts)-1 {
-				name = verb
+		for _, tag := range op.Tags {
+			cmd := root
+			for _, name := range commandPath(tag, op.ID) {
+				cmd = child(cmd, name)
 			}
-			cmd = child(cmd, name)
-		}
-		if id, ok := owner[cmd]; ok {
-			if id == op.ID {
-				continue // An operation with several tags is listed once per tag.
+			if id, ok := owner[cmd]; ok {
+				if id == op.ID {
+					continue // An operation with several tags is listed once per tag.
+				}
+				panic(fmt.Sprintf("operations %q and %q map to the same command %q", id, op.ID, cmd.CommandPath()))
 			}
-			panic(fmt.Sprintf("operations %q and %q map to the same command %q", id, op.ID, cmd.CommandPath()))
+			owner[cmd] = op.ID
+			op.configure(cmd, authorize)
 		}
-		owner[cmd] = op.ID
-		op.configure(cmd, authorize)
 	}
 	return root
 }
@@ -89,9 +125,16 @@ func child(parent *cobra.Command, name string) *cobra.Command {
 			return c
 		}
 	}
-	c := &cobra.Command{Use: name, Short: "Manage " + strings.ReplaceAll(name, "-", " ")}
+	c := group(name, "Manage "+strings.ReplaceAll(name, "-", " "))
 	parent.AddCommand(c)
 	return c
+}
+
+// group prints its help. It is runnable so that cobra checks Args and an
+// unknown subcommand fails instead of printing help with exit code 0.
+func group(name, short string) *cobra.Command {
+	return &cobra.Command{Use: name, Short: short, Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() }}
 }
 
 // flagNames returns one distinct flag per param, in order. A taken name is

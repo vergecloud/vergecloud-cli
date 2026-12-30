@@ -1,12 +1,13 @@
-# Installs the VergeCloud CLI for the current user. Settings:
-#   $env:VERSION      release to install, such as 1.0.0 (default: latest stable)
-#   $env:INSTALL_DIR  target directory (default: %LOCALAPPDATA%\Programs\vergecloud)
+# Installs the VergeCloud CLI release this script was published with, for the current user.
+# $env:INSTALL_DIR sets the target directory (default: %LOCALAPPDATA%\Programs\vergecloud).
 & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
     $repo = 'vergecloud/vergecloud-cli'
+    $version = '__VERSION__' # set by GoReleaser
+    if ($version -like '__*') { throw "Use the install.ps1 of a release: https://github.com/$repo/releases" }
 
     # PROCESSOR_ARCHITEW6432 is the real processor when PowerShell itself is 32-bit.
     $cpu = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
@@ -16,10 +17,6 @@
         'x86' { '386' }
         default { throw "Unsupported processor: $cpu" }
     }
-
-    $version = $env:VERSION
-    if (-not $version) { $version = (Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest").tag_name }
-    $version = $version -replace '^v', ''
 
     $dir = $env:INSTALL_DIR
     if (-not $dir) { $dir = Join-Path $env:LOCALAPPDATA 'Programs\vergecloud' }

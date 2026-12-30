@@ -11,22 +11,25 @@
 Linux, macOS, FreeBSD and Git Bash on Windows:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.sh | sh
+# Latest stable version
+bash <(curl -fsSL https://github.com/vergecloud/vergecloud-cli/releases/latest/download/install.sh)
+
+# Specific version, stable or beta
+bash <(curl -fsSL https://github.com/vergecloud/vergecloud-cli/releases/download/v1.0.0-beta.3/install.sh)
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.ps1 | iex
+# Latest stable version
+irm https://github.com/vergecloud/vergecloud-cli/releases/latest/download/install.ps1 | iex
+
+# Specific version, stable or beta
+irm https://github.com/vergecloud/vergecloud-cli/releases/download/v1.0.0-beta.3/install.ps1 | iex
 ```
 
 The script detects your system and processor, checks the download's SHA-256 checksum and installs
-without `sudo`. Run it again to update. Set `VERSION` to install a specific release, or
-`INSTALL_DIR` to choose the directory:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.sh | VERSION=1.0.0 INSTALL_DIR="$HOME/bin" sh
-```
+without `sudo`. Run it again to update.
 
 Archives and `.deb`, `.rpm` and `.apk` packages are on the
 [releases page](https://github.com/vergecloud/vergecloud-cli/releases).
