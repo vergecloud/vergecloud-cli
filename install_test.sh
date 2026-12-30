@@ -20,7 +20,6 @@ while [ $# -gt 0 ]; do
 	shift
 done
 case $url in
-*/releases/latest) printf %s "${url%latest}tag/v1.2.3" ;;
 */v1.2.3/*.tar.gz) cp "$FAKE/archive" "$out"; echo "${url##*/}" >"$FAKE/name" ;;
 */v1.2.3/*_SHA256SUMS) echo "${SUM:-$(openssl dgst -sha256 -r "$FAKE/archive" | cut -d ' ' -f 1)}  $(cat "$FAKE/name")" >"$out" ;;
 *) exit 22 ;;
@@ -29,10 +28,12 @@ EOF
 chmod +x "$tmp/bin/curl"
 export FAKE="$tmp" PATH="$tmp/bin:$PATH"
 
-INSTALL_DIR="$tmp/good dir" sh install.sh
+sed s/__VERSION__/1.2.3/ install.sh >"$tmp/install.sh" # as in .goreleaser.yml
+
+INSTALL_DIR="$tmp/good dir" sh "$tmp/install.sh"
 [ "$("$tmp/good dir/vergecloud")" = fake-cli ]
 
-if SUM=bad INSTALL_DIR="$tmp/bad" sh install.sh; then
+if SUM=bad INSTALL_DIR="$tmp/bad" sh "$tmp/install.sh"; then
 	echo "FAIL: installed a tampered archive" >&2
 	exit 1
 fi
