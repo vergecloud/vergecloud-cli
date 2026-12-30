@@ -18,7 +18,7 @@ info:
 
     Treat API keys like passwords: keep them out of source control and revoke any key you
     no longer use or suspect has leaked.
-  version: 1.79.0-beta.0
+  version: 1.79.1-beta.0
   x-logo:
     url: "https://www.vergecloud.com/wp-content/uploads/2025/01/VergeCloud-Logo.svg"
     backgroundColor: "white"
@@ -1867,7 +1867,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PageRule"
+              $ref: "#/components/schemas/PageRuleRequest"
       responses:
         '201':
           description: Successfully created new page-rule
@@ -1910,7 +1910,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PageRule"
+              $ref: "#/components/schemas/PageRuleRequest"
       responses:
         '200':
           description: Successfully updated page-rule information
@@ -2002,7 +2002,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PageRule"
+              $ref: "#/components/schemas/PageRuleRequest"
       responses:
         '200':
           description: Successfully updated page-rule
@@ -7717,6 +7717,36 @@ components:
         url:
           type: string
           format: url
+    PageRuleRequest:
+      description: Settings for creating or updating a page rule. Custom header names can have up to 50 characters, and values up to 1000.
+      allOf:
+        - $ref: "#/components/schemas/PageRule"
+        - type: object
+          properties:
+            req_custom_headers:
+              type: array
+              default: []
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    maxLength: 50
+                  value:
+                    type: string
+                    maxLength: 1000
+            res_custom_headers:
+              type: array
+              default: []
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    maxLength: 50
+                  value:
+                    type: string
+                    maxLength: 1000
     PageRuleResponse:
       allOf:
         - $ref: "#/components/schemas/DataWithMessageResponse"
