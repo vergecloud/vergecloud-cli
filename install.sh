@@ -1,10 +1,10 @@
 #!/bin/sh
-# Installs the VergeCloud CLI. Settings:
-#   VERSION      release to install, such as 1.0.0 (default: latest stable)
-#   INSTALL_DIR  target directory (default: /usr/local/bin if writable, else ~/.local/bin)
+# Installs the VergeCloud CLI release this script was published with.
+# INSTALL_DIR sets the target directory (default: /usr/local/bin if writable, else ~/.local/bin).
 set -eu
 
 repo=https://github.com/vergecloud/vergecloud-cli
+version=__VERSION__ # set by GoReleaser
 
 fail() {
 	echo "install: $*" >&2
@@ -27,6 +27,10 @@ sha256() {
 
 # Called on the last line, so a partly downloaded script does nothing.
 main() {
+	case $version in
+	__*) fail "use the install.sh of a release: $repo/releases" ;;
+	esac
+
 	os=$(uname -s)
 	case $os in
 	Linux) os=linux ;;
@@ -34,7 +38,7 @@ main() {
 	FreeBSD) os=freebsd ;;
 	MINGW* | MSYS* | CYGWIN*)
 		exec powershell.exe -NoProfile -Command \
-			"irm https://raw.githubusercontent.com/vergecloud/vergecloud-cli/main/install.ps1 | iex"
+			"irm $repo/releases/download/v$version/install.ps1 | iex"
 		;;
 	*) fail "unsupported system: $os. See $repo/releases" ;;
 	esac
@@ -47,15 +51,6 @@ main() {
 	i386 | i686) arch=386 ;;
 	*) fail "unsupported processor: $arch. See $repo/releases" ;;
 	esac
-
-	version=${VERSION:-}
-	if [ -z "$version" ]; then
-		# /releases/latest redirects to /releases/tag/vX.Y.Z.
-		version=$(fetch -o /dev/null -w '%{url_effective}' "$repo/releases/latest") ||
-			fail "cannot find the latest release"
-		version=${version##*/}
-	fi
-	version=${version#v}
 
 	dir=${INSTALL_DIR:-}
 	if [ -z "$dir" ]; then
