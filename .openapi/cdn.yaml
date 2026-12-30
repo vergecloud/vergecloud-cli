@@ -18,7 +18,7 @@ info:
 
     Treat API keys like passwords: keep them out of source control and revoke any key you
     no longer use or suspect has leaked.
-  version: 1.78.0-beta.0
+  version: 1.79.0-beta.0
   x-logo:
     url: "https://www.vergecloud.com/wp-content/uploads/2025/01/VergeCloud-Logo.svg"
     backgroundColor: "white"
@@ -9658,9 +9658,11 @@ components:
           type: string
           format: hostname
         access_key:
+          description: Can be left out of an update to keep the stored value
           type: string
           maxLength: 1000
         secret_key:
+          description: Can be left out of an update to keep the stored value
           type: string
           maxLength: 1000
         bucket_name:
@@ -9674,6 +9676,12 @@ components:
           maxLength: 100
         flush_interval:
           type: integer
+        object_tagging:
+          type: boolean
+          default: true
+          description: >
+            Tags each uploaded log file with the zone name. Turn it off for storage that doesn't support object tags, such as Backblaze B2. A request without it means true.
+
         encrypted:
           type: boolean
           readOnly: true
@@ -9706,9 +9714,11 @@ components:
           format: url
           maxLength: 1000
         api_key:
+          description: Can be left out of an update to keep the stored value
           type: string
           maxLength: 1000
         app_key:
+          description: Can be left out of an update to keep the stored value
           type: string
           maxLength: 1000
         flush_interval:
@@ -9775,6 +9785,7 @@ components:
           minimum: 1
           maximum: 100
         token:
+          description: Can be left out of an update to keep the stored value
           type: string
         url:
           type: string
