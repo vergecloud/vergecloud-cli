@@ -18,7 +18,7 @@ info:
 
     Treat API keys like passwords: keep them out of source control and revoke any key you
     no longer use or suspect has leaked.
-  version: 1.80.1-beta.0
+  version: 1.80.2-beta.0
   x-logo:
     url: "https://www.vergecloud.com/wp-content/uploads/2025/01/VergeCloud-Logo.svg"
     backgroundColor: "white"
@@ -7522,7 +7522,7 @@ components:
           description: URL pattern of target pages
         cache_level:
           type: string
-          enum: [off, uri, query_string]
+          enum: ["off", uri, query_string]
           default: "query_string"
         waf_status:
           type: boolean
@@ -7875,7 +7875,7 @@ components:
           properties:
             status:
               type: string
-              enum: [on, off, inherit]
+              enum: ["on", "off", inherit]
             height_by:
               type: string
               example: height
@@ -9108,7 +9108,7 @@ components:
           maximum: 2147483648
         cache_status:
           type: string
-          enum: [off, uri, query_string]
+          enum: ["off", uri, query_string]
         cache_max_age:
           type: string
           enum: [0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d]
@@ -9243,7 +9243,7 @@ components:
           enum: [200, 302, 481, 403, 482, 483, 484, 500]
         type:
           type: string
-          enum: [off, url, file]
+          enum: ["off", url, file]
         url:
           type: string
           format: url
@@ -9297,7 +9297,7 @@ components:
       properties:
         type:
           type: string
-          enum: [off, url, file]
+          enum: ["off", url, file]
         page:
           type: string
           enum:
@@ -9351,7 +9351,7 @@ components:
       properties:
         f_redirect_to_www:
           type: string
-          enum: [off, www, root]
+          enum: ["off", www, root]
     RedirectData:
       allOf:
         - $ref: "#/components/schemas/DataResponse"
@@ -10129,7 +10129,7 @@ components:
           readOnly: true
         mode:
           type: string
-          enum: [off, detect, protect]
+          enum: ["off", detect, protect]
         log_redaction:
           type: object
           description: The LogRedaction configuration is used to control which parts of the Web Application Firewall (WAF) logs are redacted (hidden or replaced) to protect sensitive information.
@@ -10366,7 +10366,7 @@ components:
           readOnly: true
         protection_mode:
           type: string
-          enum: [off, cookie, javascript, captcha]
+          enum: ["off", cookie, javascript, captcha]
         captcha_service:
           type: string
           enum: [recaptcha, hcaptcha]
@@ -10871,7 +10871,7 @@ components:
         proxy_protocol:
           type: string
           enum:
-            - off
+            - "off"
             - send-proxy
             - send-proxy-v2
         balance_algorithm:
@@ -10988,7 +10988,7 @@ components:
         proxy_protocol:
           type: string
           enum:
-            - off
+            - "off"
             - send-proxy
             - send-proxy-v2
         balance_algorithm:
@@ -11024,7 +11024,7 @@ components:
         proxy_protocol:
           type: string
           enum:
-            - off
+            - "off"
             - send-proxy
             - send-proxy-v2
         balance_algorithm:
@@ -11432,7 +11432,7 @@ components:
             - critical
             - non-critical
             - quiet-critical
-            - off
+            - "off"
     HealthCheckZoneName:
       type: object
       properties:

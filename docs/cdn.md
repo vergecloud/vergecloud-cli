@@ -41,7 +41,13 @@ Update the content of image resize settings
 ```text
 vergecloud cdn acceleration image-resize update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string         Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --height-by string    Height by
+      --mode string         Whether needs to preserve aspect ratio based on the short/long side of the image (after transforming) (one of: freely, short-side, long-side)
+      --mode-by string      Name of the variable for overriding 'mode' in query string. Acceptable values for that variable are 'f', 's', and 'l'
+      --quality-by string   Name of the variable for setting image quality in query string. Value should be between 1 and 100
+      --status string       Status (one of: on, off)
+      --width-by string     Width by
 ```
 
 ### vergecloud cdn acceleration update
@@ -51,7 +57,9 @@ Update the content of acceleration settings
 ```text
 vergecloud cdn acceleration update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string              Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --extensions stringArray   Extensions (one of: css, gif, jpeg, js, png) (repeatable)
+      --status string            Status (one of: on, off)
 ```
 
 ## vergecloud cdn account-firewall
@@ -69,7 +77,8 @@ Attach domains to an account-level firewall rule
 ```text
 vergecloud cdn account-firewall firewall-rules add-domains <accountfirewallrule> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string              Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain-ids stringArray   List of domain IDs to attach to or detach from the account-level firewall rule. (required) (repeatable)
 ```
 
 ### vergecloud cdn account-firewall firewall-rules create
@@ -79,7 +88,16 @@ Create new account-level firewall rule
 ```text
 vergecloud cdn account-firewall firewall-rules create [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string                  Action (one of: allow, deny, bypass, challenge) (required)
+      --action-details string          Action details (JSON)
+  -d, --data string                    Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain-ids stringArray         Required unless domain_selection_type is all. When include, only these domains are targeted; when exclude, these domains are skipped.  (repeatable)
+      --domain-selection-type string   Domain selection type (one of: all, include, exclude) (required)
+      --filter-expr string             Wireshark-like filter expression (required)
+      --is-enabled true|false          Enabled (one of: true, false)
+      --name string                    Name (required)
+      --note string                    Note
+      --priority int                   Priority of the firewall rule
 ```
 
 ### vergecloud cdn account-firewall firewall-rules delete
@@ -121,8 +139,9 @@ Detach domains from an account-level firewall rule
 ```text
 vergecloud cdn account-firewall firewall-rules remove-domains <accountfirewallrule> [flags]
 
-  -d, --data string        JSON request body, @file, or @- for stdin
-  -y, --yes[=true|false]   Do not ask for confirmation
+  -d, --data string              Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain-ids stringArray   List of domain IDs to attach to or detach from the account-level firewall rule. (required) (repeatable)
+  -y, --yes[=true|false]         Do not ask for confirmation
 ```
 
 ### vergecloud cdn account-firewall firewall-rules reprioritize
@@ -132,7 +151,10 @@ Change priority of account-level firewall rules
 ```text
 vergecloud cdn account-firewall firewall-rules reprioritize [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --after-rule-id string    ID of the rule you want to be prior to the selected rule
+      --before-rule-id string   ID of the rule you want to follow the selected rule
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --rule-id string          ID of the rule you want to move (required)
 ```
 
 ### vergecloud cdn account-firewall firewall-rules update
@@ -142,7 +164,14 @@ Update the account-level firewall rule
 ```text
 vergecloud cdn account-firewall firewall-rules update <accountfirewallrule> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string           Action (one of: allow, deny, bypass, challenge)
+      --action-details string   Action details (JSON)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --filter-expr string      Wireshark-like filter expression
+      --is-enabled true|false   Enabled (one of: true, false)
+      --name string             Name
+      --note string             Note
+      --priority int            Priority of the firewall rule
 ```
 
 ### vergecloud cdn account-firewall firewall-rules valid-domains
@@ -164,7 +193,19 @@ Create a new health check
 ```text
 vergecloud cdn active-health-check create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string      Description
+      --interval int            In milliseconds (one of: 30000, 60000, 120000)
+      --name string             Name
+      --origin string           can be IP/Host when type is upstream, otherwise it must be a valid record ID
+      --origin-type string      Origin type (one of: pool)
+      --request-config string   Request config (JSON)
+      --retries int             Number of immediate retries in case of a timeout
+      --status true|false       The health-check is off or on (one of: true, false)
+      --threshold int           Threshold
+      --type string             Type (one of: TCP, HTTP, HTTPS)
+      --upstreams stringArray   Upstreams (repeatable)
+      --zones string            Zones (JSON)
 ```
 
 ### vergecloud cdn active-health-check delete
@@ -249,7 +290,19 @@ Update a health check
 ```text
 vergecloud cdn active-health-check update <domain> <healthcheck> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string      Description
+      --interval int            In milliseconds (one of: 30000, 60000, 120000)
+      --name string             Name
+      --origin string           can be IP/Host when type is upstream, otherwise it must be a valid record ID
+      --origin-type string      Origin type (one of: pool)
+      --request-config string   Request config (JSON)
+      --retries int             Number of immediate retries in case of a timeout
+      --status true|false       The health-check is off or on (one of: true, false)
+      --threshold int           Threshold
+      --type string             Type (one of: TCP, HTTP, HTTPS)
+      --upstreams stringArray   Upstreams (repeatable)
+      --zones string            Zones (JSON)
 ```
 
 ## vergecloud cdn advanced-load-balancing
@@ -263,7 +316,14 @@ Create an Advanced Load Balancer
 ```text
 vergecloud cdn advanced-load-balancing create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --answer-mode string     Answer mode (one of: single, multi) (required)
+  -d, --data string            Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string     Description
+      --name string            Name (required)
+      --pools string           Pools (JSON) (required)
+      --record-type string     The single DNS family for every managed record and origin. (one of: a, aaaa) (required)
+      --records string         Records (JSON) (required)
+      --steering-mode string   Steering mode (one of: active-active, active-passive) (required)
 ```
 
 ### vergecloud cdn advanced-load-balancing delete
@@ -295,7 +355,14 @@ Create a pool active health check
 ```text
 vergecloud cdn advanced-load-balancing health-check create <domain> <advancedloadbalancer> <advancedloadbalancerpool> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --agreement-rule string             How voting check-zone results become origin health. any: healthy if at least one voting zone passes. all: unhealthy if any voting zone fails. quorum: healthy or unhealthy only when a strict majority of pass/fail votes agree; otherwise no_data.  (one of: any, quorum, all) (required)
+      --check-zones string                Check zones (JSON) (required)
+  -d, --data string                       Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --interval-ms int                   Probe interval in milliseconds (30s, 60s, or 120s). (retry_count + 1) * timeout_ms must be strictly less than this value. (one of: 30000, 60000, 120000) (required)
+      --notification-emails stringArray   Notification emails (repeatable)
+      --notify true|false                 Notify (one of: true, false) (required)
+      --probe string                      Probe (JSON) (required)
+      --protocol string                   Protocol (one of: http, https, tcp) (required)
 ```
 
 ### vergecloud cdn advanced-load-balancing health-check delete
@@ -338,7 +405,14 @@ Replace a pool active health check
 ```text
 vergecloud cdn advanced-load-balancing health-check update <domain> <advancedloadbalancer> <advancedloadbalancerpool> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --agreement-rule string             How voting check-zone results become origin health. any: healthy if at least one voting zone passes. all: unhealthy if any voting zone fails. quorum: healthy or unhealthy only when a strict majority of pass/fail votes agree; otherwise no_data.  (one of: any, quorum, all) (required)
+      --check-zones string                Check zones (JSON) (required)
+  -d, --data string                       Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --interval-ms int                   Probe interval in milliseconds (30s, 60s, or 120s). (retry_count + 1) * timeout_ms must be strictly less than this value. (one of: 30000, 60000, 120000) (required)
+      --notification-emails stringArray   Notification emails (repeatable)
+      --notify true|false                 Notify (one of: true, false) (required)
+      --probe string                      Probe (JSON)
+      --protocol string                   Protocol (one of: http, https, tcp) (required)
 ```
 
 ### vergecloud cdn advanced-load-balancing health-status-history
@@ -375,7 +449,14 @@ Replace an Advanced Load Balancer
 ```text
 vergecloud cdn advanced-load-balancing update <domain> <advancedloadbalancer> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --answer-mode string     Answer mode (one of: single, multi) (required)
+  -d, --data string            Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string     Description
+      --name string            Name (required)
+      --pools string           Pools (JSON) (required)
+      --record-type string     The single DNS family for every managed record and origin. (one of: a, aaaa) (required)
+      --records string         Records (JSON) (required)
+      --steering-mode string   Steering mode (one of: active-active, active-passive) (required)
 ```
 
 ## vergecloud cdn aggregated-reports
@@ -442,7 +523,9 @@ Purge CDN Cache
 ```text
 vergecloud cdn caching purge <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string              Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --purge string             Purge (one of: all, individual) (required)
+      --purge-urls stringArray   URLs to be purged from cache. Required if purge value is set to individual. (repeatable)
 ```
 
 ### vergecloud cdn caching update
@@ -452,7 +535,19 @@ Update caching settings
 ```text
 vergecloud cdn caching update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --cache-arg string                     Names of the query-string arguments to include in the cache key, separated by &. Used only when cache_args is false and cache_status is query_string; ignored otherwise. Requests that differ only in other arguments share a cache key only when cache_args is false and cache_arg is nonempty. 
+      --cache-args true|false                Whether the whole query string is part of the cache key, or only the arguments listed in cache_arg. Applies only when cache_status is query_string. It has no effect when cache_status is off or uri.  | cache_args | cache_arg | Cache key uses | |---|---|---| | true | any value | the whole query string (cache_arg is kept but ignored) | | false | "" | the whole query string | | false | "filter&sort" | only the filter and sort arguments |  false does not remove the query string from the cache key. To ignore the query string, set cache_status to uri.  (one of: true, false)
+      --cache-browser string                 Cache browser (one of: default, 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-bypass-on-cookie true|false    Ignore default behavior in caching set-cookie header (one of: true, false)
+      --cache-consistent-uptime true|false   Cache consistent uptime (one of: true, false)
+      --cache-cookie string                  Cookie variables to consider in cache (comma separated values)
+      --cache-developer-mode true|false      Cache developer mode (one of: true, false)
+      --cache-max-age string                 Cache max age (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-max-size int                   Maximum size of cacheable content in bytes
+      --cache-page-any string                Cache page any (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-scheme true|false              To consider scheme (HTTP/HTTPs) in cache (one of: true, false)
+      --cache-status string                  Cache status (one of: off, uri, query_string)
+  -d, --data string                          Whole JSON request body, @file, or @- for stdin; other flags override its fields
 ```
 
 ## vergecloud cdn custom-pages
@@ -524,7 +619,11 @@ Create new customer domain
 ```text
 vergecloud cdn customer-domain create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string       Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain string     Customer-owned domain name to register it should be a partial domain(e.g. app.tenant.example). (required)
+      --protocol string   Optional edge-to-origin protocol. When omitted, inherits the provider domain's load balancing protocol.  (one of: auto, http, https)
+      --ssl string        SSL (JSON)
+      --upstream string   Optional upstream host the customer's CNAME will target. When omitted, defaults to the provider apex. When supplied, must be either the provider apex or <record>.<provider> where <record> is a cloud-compatible DNS record (A / AAAA / CNAME / ANAME) that already exists in the provider zone. 
 ```
 
 ### vergecloud cdn customer-domain delete
@@ -534,7 +633,7 @@ Delete customer domain
 ```text
 vergecloud cdn customer-domain delete <domain> <customerdomain> [flags]
 
-      --id DELETE domain   Must equal the target customer domain id (same safety pattern as DELETE domain).
+      --id string          Must equal the target customer domain id (same safety pattern as DELETE domain).
   -y, --yes[=true|false]   Do not ask for confirmation
 ```
 
@@ -567,7 +666,10 @@ Update customer domain
 ```text
 vergecloud cdn customer-domain update <domain> <customerdomain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string       Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --protocol string   New edge-to-origin protocol. Same validation as on create. Omitting the field leaves the current protocol unchanged.  (one of: auto, http, https)
+      --ssl string        SSL (JSON)
+      --upstream string   New upstream host. Same validation as on create. Omitting the field leaves the current upstream unchanged; sending null resets it to the provider apex. 
 ```
 
 ## vergecloud cdn ddos
@@ -581,7 +683,10 @@ Change priority of DDoS rules
 ```text
 vergecloud cdn ddos reprioritize <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --after-rule-id string    ID of the rule you want to be prior to the selected rule
+      --before-rule-id string   ID of the rule you want to follow the selected rule
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --rule-id string          ID of the rule you want to move (required)
 ```
 
 ### vergecloud cdn ddos rules
@@ -595,7 +700,12 @@ Create new DDoS protection rule
 ```text
 vergecloud cdn ddos rules create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string           Action (one of: passthrough, protect)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string      Description
+      --is-enabled true|false   Enabled (one of: true, false)
+      --sources stringArray     Sources (repeatable)
+      --url-pattern string      - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-]. 
 ```
 
 ### vergecloud cdn ddos rules delete
@@ -637,7 +747,12 @@ Update the DDoS protection rule
 ```text
 vergecloud cdn ddos rules update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string           Action (one of: passthrough, protect)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string      Description
+      --is-enabled true|false   Enabled (one of: true, false)
+      --sources stringArray     Sources (repeatable)
+      --url-pattern string      - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-]. 
 ```
 
 ### vergecloud cdn ddos settings
@@ -659,7 +774,12 @@ Update domain's DDoS protection configuration
 ```text
 vergecloud cdn ddos settings update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --captcha-service string   Captcha service (one of: recaptcha, hcaptcha)
+  -d, --data string              Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --https-only true|false    Adds "SameSite=None; Secure" to set-cookie header (one of: true, false)
+      --preflight string         Preflight (JSON)
+      --protection-mode string   Protection mode (one of: off, cookie, javascript, captcha)
+      --ttl int                  Time in seconds for cookie max-age
 ```
 
 ## vergecloud cdn dns
@@ -677,7 +797,8 @@ Toggle the proxy (cloud) status of a DNS record
 ```text
 vergecloud cdn dns dns-records cloud <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --cloud true|false   Cloud (one of: true, false) (required)
+  -d, --data string        Whole JSON request body, @file, or @- for stdin; other flags override its fields
 ```
 
 ### vergecloud cdn dns dns-records create
@@ -687,7 +808,14 @@ Create new DNS record
 ```text
 vergecloud cdn dns dns-records create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --cloud true|false        Cloud (one of: true, false)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --ip-filter-mode string   IP filter mode (JSON)
+      --name string             Name
+      --ttl int                 TTL (one of: 120, 180, 300, 600, 900, 1800, 3600, 7200, 18000, 43200, 86400, 172800, 432000)
+      --type string             Type (one of: a, aaaa, ns, txt, cname, aname, mx, srv, spf, dkim, ptr, tlsa, caa)
+      --upstream-https string   Upstream HTTPS (one of: default, auto, http, https)
+      --value string            Value (JSON)
 ```
 
 ### vergecloud cdn dns dns-records delete
@@ -719,7 +847,9 @@ Update DNSSEC status
 ```text
 vergecloud cdn dns dns-records dns-sec update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string         Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --enable true|false   Whether DNSSEC should be enabled (true) or disabled (false). (one of: true, false) (required)
+      --rotate true|false   When enable is true, regenerate both ZSK and KSK signing keys and compute a new DS record. Ignored when enable is false. When false, existing keys are reused if already present. (one of: true, false)
 ```
 
 ### vergecloud cdn dns dns-records export
@@ -768,7 +898,14 @@ Update a DNS record
 ```text
 vergecloud cdn dns dns-records update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --cloud true|false        Cloud (one of: true, false)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --ip-filter-mode string   IP filter mode (JSON)
+      --name string             Name
+      --ttl int                 TTL (one of: 120, 180, 300, 600, 900, 1800, 3600, 7200, 18000, 43200, 86400, 172800, 432000)
+      --type string             Type (one of: a, aaaa, ns, txt, cname, aname, mx, srv, spf, dkim, ptr, tlsa, caa)
+      --upstream-https string   Upstream HTTPS (one of: default, auto, http, https)
+      --value string            Value (JSON)
 ```
 
 ## vergecloud cdn domains
@@ -782,7 +919,9 @@ Clone a domain config from another one
 ```text
 vergecloud cdn domains clone <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string            Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --from string            The domain to copy the configuration from. (required)
+      --sections stringArray   The sections to clone. Omit it to clone every section.  - dns_records: DNS records, except the ones the platform manages. The nameservers   and the CNAME-setup target are never cloned. - general: general settings - caching: caching settings - acceleration: acceleration and image resize settings - ssl: SSL/TLS settings. The target keeps its certificates and certificate mode,   and a clone never turns HTTPS off. - page_rules: page rules - custom_pages: custom pages, except whether the domain is under construction - firewall: firewall settings and rules - ddos: DDoS settings and rules - rate_limit: rate-limit settings and rules - waf: WAF settings, rules and packages - load_balancers: load-balancing settings, and load balancers with their pools,   origins and health checks - response_transforms: response transforms  (one of: dns_records, general, caching, acceleration, ssl, page_rules, custom_pages, firewall, ddos, rate_limit, waf, load_balancers, response_transforms) (repeatable)
 ```
 
 ### vergecloud cdn domains cname-setup
@@ -822,7 +961,8 @@ Set a custom record for using CNAME Setup
 ```text
 vergecloud cdn domains cname-setup set <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --address string   Address (required)
+  -d, --data string      Whole JSON request body, @file, or @- for stdin; other flags override its fields
 ```
 
 ### vergecloud cdn domains create
@@ -832,7 +972,10 @@ Create new domain
 ```text
 vergecloud cdn domains create [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                     Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain string                   Name of the domain (required)
+      --domain-type string              If you want to register a subdomain, you can use cname setup by sending partial type (one of: full, partial)
+      --import-dns-records true|false   If set to true, Automatically creates A records for the root (@) and www, and attempts to detect and add a wildcard (*) record based on DNS resolution. (one of: true, false)
 ```
 
 ### vergecloud cdn domains delete
@@ -927,7 +1070,8 @@ Set custom NS records for the domain
 ```text
 vergecloud cdn domains nameservers set <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string           Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --ns-keys stringArray   Desired NS hostnames for the domain, in slot order. Values are normalized before validation: surrounding whitespace is trimmed, a trailing dot is removed, and the hostname is lowercased. Duplicates after normalization are rejected.  The list must hold at least 2 entries and at most the domain's custom_ns_limit (default 2, raised to 3 only by an administrator). While the domain has dedicated glue pairs assigned, the number of entries must stay exactly the same - hostnames may be renamed, but a slot cannot be added or removed until an administrator releases or replaces the dedicated assignment.  (repeatable)
 ```
 
 ### vergecloud cdn domains redirect
@@ -949,7 +1093,8 @@ Update redirect settings
 ```text
 vergecloud cdn domains redirect update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --f-redirect-to-www string   F redirect to www (one of: off, www, root)
 ```
 
 ## vergecloud cdn firewall
@@ -986,7 +1131,10 @@ Change priority of firewall rules
 ```text
 vergecloud cdn firewall reprioritize <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --after-rule-id string    ID of the rule you want to be prior to the selected rule
+      --before-rule-id string   ID of the rule you want to follow the selected rule
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --rule-id string          ID of the rule you want to move (required)
 ```
 
 ### vergecloud cdn firewall rules
@@ -1000,7 +1148,14 @@ Create new firewall rule
 ```text
 vergecloud cdn firewall rules create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string           Action (one of: allow, deny, bypass, challenge) (required)
+      --action-details string   Action details (JSON)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --filter-expr string      Wireshark-like filter expression (required)
+      --is-enabled true|false   Enabled (one of: true, false)
+      --name string             Name (required)
+      --note string             Note
+      --priority int            Priority of the firewall rule
 ```
 
 ### vergecloud cdn firewall rules delete
@@ -1042,7 +1197,14 @@ Update the firewall rule
 ```text
 vergecloud cdn firewall rules update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string           Action (one of: allow, deny, bypass, challenge)
+      --action-details string   Action details (JSON)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --filter-expr string      Wireshark-like filter expression
+      --is-enabled true|false   Enabled (one of: true, false)
+      --name string             Name
+      --note string             Note
+      --priority int            Priority of the firewall rule
 ```
 
 ### vergecloud cdn firewall settings
@@ -1064,7 +1226,12 @@ Update domain's firewall configuration
 ```text
 vergecloud cdn firewall settings update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                        Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --default-action string              Default action (one of: allow, deny, drop, bypass, challenge)
+      --default-action-details string      Default action details (JSON)
+      --skip-global-firewall true|false    Shows whether global firewall should be skipped for the domain or not (one of: true, false)
+      --skip-global-whitelist true|false   Shows whether global whitelist should be skipped for the domain or not (one of: true, false)
+      --verify-sni true|false              True to verify that SNI and hostname are equal (one of: true, false)
 ```
 
 ## vergecloud cdn host-header-whitelist
@@ -1082,7 +1249,8 @@ Add per-organization Host header whitelist entry
 ```text
 vergecloud cdn host-header-whitelist domains create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --target-account string   Target CDN organization to allow using this domain as Host. Must differ from this domain's owner organization and must be a valid organization identifier. Ignored (with 422 on domain) if the domain is globally whitelisted. (required)
 ```
 
 ### vergecloud cdn host-header-whitelist domains delete
@@ -1110,7 +1278,8 @@ Set global Host header allowlist for this domain
 ```text
 vergecloud cdn host-header-whitelist domains settings <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string         Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --global true|false   If true, this domain is added to the global Host allowlist. If false, the global entry is removed. (one of: true, false) (required)
 ```
 
 ## vergecloud cdn lists
@@ -1124,7 +1293,11 @@ Store new List
 ```text
 vergecloud cdn lists create [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string   Description
+      --name string          Name (required)
+      --type string          Type (one of: ip, number, bytes) (required)
+      --values string        Values (JSON) (required)
 ```
 
 ### vergecloud cdn lists delete
@@ -1156,7 +1329,8 @@ Add new items to the list
 ```text
 vergecloud cdn lists items create <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string     Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --values string   Values (JSON)
 ```
 
 ### vergecloud cdn lists items delete
@@ -1190,7 +1364,9 @@ Update an existing List
 ```text
 vergecloud cdn lists update <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string   Description
+      --type string          Cannot be changed. When sent, it must equal the current type of the list. (one of: ip, number, bytes)
 ```
 
 ## vergecloud cdn load-balancing
@@ -1204,7 +1380,12 @@ Create a new load balancer
 ```text
 vergecloud cdn load-balancing create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string   Description
+      --method string        Method (one of: failover, cluster_rr, cluster_chash) (required)
+      --name string          Name (required)
+      --status true|false    Status (one of: true, false) (required)
+      --time-slice string    Human friendly time duration for which a pool will uninterruptedly be selected in cluster_rr strategy, i.e. pools will switch once every time slice.
 ```
 
 ### vergecloud cdn load-balancing delete
@@ -1244,7 +1425,19 @@ Create a new pool for the load balancer
 ```text
 vergecloud cdn load-balancing pools create <domain> <loadbalancerid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                      Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string               Description
+      --grpc-status true|false           When set to true, incoming gRPC requests are forwarded using the gRPC protocol. (one of: true, false)
+      --id string                        ID
+      --keepalive string                 Keepalive (one of: on, off) (required)
+      --method string                    Method (one of: cluster_rr, cluster_chash) (required)
+      --name string                      Name (required)
+      --next-upstream-tcp string         Try another server when the first one failed if on (one of: on, off) (required)
+      --next-upstream-tcp-codes string   Next upstream tcp codes (JSON)
+      --origins string                   Origins (JSON)
+      --priority int                     Zero means the default pool
+      --regions stringArray              Regions (repeatable)
+      --status true|false                Status (one of: true, false) (required)
 ```
 
 ### vergecloud cdn load-balancing pools delete
@@ -1284,7 +1477,15 @@ Create a new origin in the pool of the load balancer
 ```text
 vergecloud cdn load-balancing pools origins create <domain> <loadbalancerid> <loadbalancerpoolid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --address string       Address (required)
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --host-header string   Host header
+      --id string            ID
+      --name string          Name
+      --port int             Port (required)
+      --protocol string      Protocol (one of: auto, http, https) (required)
+      --status true|false    Status (one of: true, false) (required)
+      --weight int           Weight (required)
 ```
 
 ### vergecloud cdn load-balancing pools origins delete
@@ -1320,7 +1521,15 @@ Update an existing origin of the pool
 ```text
 vergecloud cdn load-balancing pools origins update <domain> <loadbalancerid> <loadbalancerpoolid> <loadbalancerpooloriginid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --address string       Address (required)
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --host-header string   Host header
+      --id string            ID
+      --name string          Name
+      --port int             Port (required)
+      --protocol string      Protocol (one of: auto, http, https) (required)
+      --status true|false    Status (one of: true, false) (required)
+      --weight int           Weight (required)
 ```
 
 ### vergecloud cdn load-balancing pools patch
@@ -1330,7 +1539,18 @@ Update an existing load balancer pool without origins
 ```text
 vergecloud cdn load-balancing pools patch <domain> <loadbalancerid> <loadbalancerpoolid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                      Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string               Description
+      --grpc-status true|false           When set to true, incoming gRPC requests are forwarded using the gRPC protocol. (one of: true, false)
+      --id string                        ID
+      --keepalive string                 Keepalive (one of: on, off)
+      --method string                    Method (one of: cluster_rr, cluster_chash)
+      --name string                      Name
+      --next-upstream-tcp string         Try another server when the first one failed if on (one of: on, off)
+      --next-upstream-tcp-codes string   Next upstream tcp codes (JSON)
+      --priority int                     Zero means the default pool
+      --regions stringArray              Regions (repeatable)
+      --status true|false                Status (one of: true, false)
 ```
 
 ### vergecloud cdn load-balancing pools reprioritize
@@ -1340,7 +1560,10 @@ Reorder the priority of load balancer pools
 ```text
 vergecloud cdn load-balancing pools reprioritize <domain> <loadbalancerid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --after-pool-id string    ID of the pool you want to be prior to the selected pool
+      --before-pool-id string   ID of the pool you want to follow the selected pool
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --pool-id string          ID of the pool you want to move
 ```
 
 ### vergecloud cdn load-balancing pools update
@@ -1350,7 +1573,19 @@ Update an existing load balancer pool with origins
 ```text
 vergecloud cdn load-balancing pools update <domain> <loadbalancerid> <loadbalancerpoolid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                      Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string               Description
+      --grpc-status true|false           When set to true, incoming gRPC requests are forwarded using the gRPC protocol. (one of: true, false)
+      --id string                        ID
+      --keepalive string                 Keepalive (one of: on, off) (required)
+      --method string                    Method (one of: cluster_rr, cluster_chash) (required)
+      --name string                      Name (required)
+      --next-upstream-tcp string         Try another server when the first one failed if on (one of: on, off) (required)
+      --next-upstream-tcp-codes string   Next upstream tcp codes (JSON)
+      --origins string                   Origins (JSON)
+      --priority int                     Zero means the default pool
+      --regions stringArray              Regions (repeatable)
+      --status true|false                Status (one of: true, false) (required)
 ```
 
 ### vergecloud cdn load-balancing regions
@@ -1380,7 +1615,15 @@ Update domain's global load balancer settings
 ```text
 vergecloud cdn load-balancing settings update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                      Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --fail-timeout string              Human friendly time duration.
+      --grpc-status true|false           Enables gRPC proxying for this domain. When set to true, incoming gRPC requests are forwarded using the gRPC protocol. This requires upstream services to support gRPC. If disabled or unset, standard HTTP proxying is used instead. (one of: true, false)
+      --keepalive string                 Keepalive (one of: on, off)
+      --max-fails float                  Zero will disable failing strategy.
+      --method string                    Method (one of: cluster_rr, cluster_chash)
+      --next-upstream-tcp string         Try another server when the first one failed if on (one of: on, off)
+      --next-upstream-tcp-codes string   Next upstream tcp codes (JSON)
+      --protocol string                  Protocol (one of: auto, http, https)
 ```
 
 ### vergecloud cdn load-balancing update
@@ -1390,7 +1633,12 @@ Update a load balancer
 ```text
 vergecloud cdn load-balancing update <domain> <loadbalancerid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string   Description
+      --method string        Method (one of: failover, cluster_rr, cluster_chash)
+      --name string          Name
+      --status true|false    Status (one of: true, false)
+      --time-slice string    Human friendly time duration for which a pool will uninterruptedly be selected in cluster_rr strategy, i.e. pools will switch once every time slice.
 ```
 
 ## vergecloud cdn log-forwarders
@@ -1404,7 +1652,16 @@ Create new log forwarder
 ```text
 vergecloud cdn log-forwarders create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --connection-type string    Connection type (one of: alibaba_s3, amazon_s3, custom_s3, loggly, datadog, syslog, kafka) (required)
+  -d, --data string               Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --data-fields string        Selected log fields to include in the forwarded logs (JSON)
+      --data-format-expr string   Expression that filters which log events are forwarded
+      --description string        Description
+      --mask-rules string         Rules for masking sensitive data in forwarded logs (JSON)
+      --name string               Name (required)
+      --settings string           Settings (JSON) (required)
+      --status true|false         Status (one of: true, false) (required)
+      --type string               Type (one of: access, waf, dns, error, event) (required)
 ```
 
 ### vergecloud cdn log-forwarders delete
@@ -1445,7 +1702,16 @@ Update a log forwarder
 ```text
 vergecloud cdn log-forwarders update <domain> <logforwarderid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --connection-type string    Connection type (one of: alibaba_s3, amazon_s3, custom_s3, loggly, datadog, syslog, kafka) (required)
+  -d, --data string               Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --data-fields string        Selected log fields to include in the forwarded logs (JSON)
+      --data-format-expr string   Expression that filters which log events are forwarded
+      --description string        Description
+      --mask-rules string         Rules for masking sensitive data in forwarded logs (JSON)
+      --name string               Name (required)
+      --settings string           Settings (JSON) (required)
+      --status true|false         Status (one of: true, false) (required)
+      --type string               Type (one of: access, waf, dns, error, event) (required)
 ```
 
 ### vergecloud cdn log-forwarders update status
@@ -1455,7 +1721,8 @@ Update a log forwarder's status
 ```text
 vergecloud cdn log-forwarders update status <domain> <logforwarderid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string         Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --status true|false   Status (one of: true, false)
 ```
 
 ## vergecloud cdn page-rules
@@ -1469,7 +1736,44 @@ Create new page-rule
 ```text
 vergecloud cdn page-rules create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --acceleration string                           Acceleration (JSON)
+      --cache-any string                              Cache any (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-arg string                              Names of the query-string arguments to include in the cache key, separated by &. Used only when cache_args is false and cache_level is query_string; ignored otherwise. Requests that differ only in other arguments share a cache key only when cache_args is false and cache_arg is nonempty. 
+      --cache-args true|false                         Whether the whole query string is part of the cache key, or only the arguments listed in cache_arg. Applies only when cache_level is query_string. It has no effect when cache_level is off or uri.  | cache_args | cache_arg | Cache key uses | |---|---|---| | true | any value | the whole query string (cache_arg is kept but ignored) | | false | "" | the whole query string | | false | "filter&sort" | only the filter and sort arguments |  false does not remove the query string from the cache key. To ignore the query string, set cache_level to uri.  (one of: true, false)
+      --cache-browser string                          Cache browser (one of: default, 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-by-device-type true|false               Cache by device type (one of: true, false)
+      --cache-bypass-on-cookie true|false             Ignore default behavior in caching set-cookie header (one of: true, false)
+      --cache-cookie string                           Cookie variables to consider in cache (comma separated values)
+      --cache-ignore-vary true|false                  Ignore default behavior in caching vary header (one of: true, false)
+      --cache-level string                            Cache level (one of: off, uri, query_string)
+      --cache-max-age string                          Cache max age (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-scheme true|false                       Cache scheme (one of: true, false)
+      --change-host-header-for-cname-records string   Change host header for CNAME records
+      --cluster-id string                             Cluster ID
+      --cluster-status true|false                     Cluster status (one of: true, false)
+      --cors-header string                            Cors header
+  -d, --data string                                   Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain-id string                              Domain ID
+      --edge-compute-id string                        UUID of an edge compute. Send null to clear it, or omit the field to keep the current value. This field is in alpha version.
+      --fw-status true|false                          Shows whether firewall is enabled or not (one of: true, false)
+      --image-resize string                           Image resize (JSON)
+      --load-balancer string                          Name or ID of the load balancer
+      --origin-cache-control true|false               Origin cache control (one of: true, false)
+      --redirect string                               Redirect (JSON)
+      --req-custom-headers string                     Req custom headers (JSON)
+      --req-hide-headers stringArray                  Req hide headers (repeatable)
+      --res-custom-headers string                     Res custom headers (JSON)
+      --res-hide-headers stringArray                  Res hide headers (repeatable)
+      --rewrite-url string                            You cannot combine rewrite with redirect and secure link
+      --seq int                                       Order of the page-rule
+      --set-upstream-timeout string                   Set upstream timeout (JSON)
+      --slink-md5 stringArray                         Slink md5 (one of: remote_addr, file, expires, url, uri) (repeatable)
+      --slink-secret string                           Slink secret
+      --slink-status true|false                       Secure link is enabled or not (one of: true, false)
+      --status true|false                             Is the page-rule enabled? (one of: true, false)
+      --url string                                    URL pattern of target pages
+      --url-type string                               This flag is deprecated in favor of is_protected flag (one of: default, index, directory, extension, page, regex)
+      --waf-status true|false                         WAF status (one of: true, false)
 ```
 
 ### vergecloud cdn page-rules delete
@@ -1501,7 +1805,44 @@ Update the page-rule's exceptions
 ```text
 vergecloud cdn page-rules diff update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --acceleration string                           Acceleration (JSON)
+      --cache-any string                              Cache any (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-arg string                              Names of the query-string arguments to include in the cache key, separated by &. Used only when cache_args is false and cache_level is query_string; ignored otherwise. Requests that differ only in other arguments share a cache key only when cache_args is false and cache_arg is nonempty. 
+      --cache-args true|false                         Whether the whole query string is part of the cache key, or only the arguments listed in cache_arg. Applies only when cache_level is query_string. It has no effect when cache_level is off or uri.  | cache_args | cache_arg | Cache key uses | |---|---|---| | true | any value | the whole query string (cache_arg is kept but ignored) | | false | "" | the whole query string | | false | "filter&sort" | only the filter and sort arguments |  false does not remove the query string from the cache key. To ignore the query string, set cache_level to uri.  (one of: true, false)
+      --cache-browser string                          Cache browser (one of: default, 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-by-device-type true|false               Cache by device type (one of: true, false)
+      --cache-bypass-on-cookie true|false             Ignore default behavior in caching set-cookie header (one of: true, false)
+      --cache-cookie string                           Cookie variables to consider in cache (comma separated values)
+      --cache-ignore-vary true|false                  Ignore default behavior in caching vary header (one of: true, false)
+      --cache-level string                            Cache level (one of: off, uri, query_string)
+      --cache-max-age string                          Cache max age (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-scheme true|false                       Cache scheme (one of: true, false)
+      --change-host-header-for-cname-records string   Change host header for CNAME records
+      --cluster-id string                             Cluster ID
+      --cluster-status true|false                     Cluster status (one of: true, false)
+      --cors-header string                            Cors header
+  -d, --data string                                   Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain-id string                              Domain ID
+      --edge-compute-id string                        UUID of an edge compute. Send null to clear it, or omit the field to keep the current value. This field is in alpha version.
+      --fw-status true|false                          Shows whether firewall is enabled or not (one of: true, false)
+      --image-resize string                           Image resize (JSON)
+      --load-balancer string                          Name or ID of the load balancer
+      --origin-cache-control true|false               Origin cache control (one of: true, false)
+      --redirect string                               Redirect (JSON)
+      --req-custom-headers string                     Req custom headers (JSON)
+      --req-hide-headers stringArray                  Req hide headers (repeatable)
+      --res-custom-headers string                     Res custom headers (JSON)
+      --res-hide-headers stringArray                  Res hide headers (repeatable)
+      --rewrite-url string                            You cannot combine rewrite with redirect and secure link
+      --seq int                                       Order of the page-rule
+      --set-upstream-timeout string                   Set upstream timeout (JSON)
+      --slink-md5 stringArray                         Slink md5 (one of: remote_addr, file, expires, url, uri) (repeatable)
+      --slink-secret string                           Slink secret
+      --slink-status true|false                       Secure link is enabled or not (one of: true, false)
+      --status true|false                             Is the page-rule enabled? (one of: true, false)
+      --url string                                    URL pattern of target pages
+      --url-type string                               This flag is deprecated in favor of is_protected flag (one of: default, index, directory, extension, page, regex)
+      --waf-status true|false                         WAF status (one of: true, false)
 ```
 
 ### vergecloud cdn page-rules get
@@ -1546,7 +1887,8 @@ Toggle status of the page-rule
 ```text
 vergecloud cdn page-rules status update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string         Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --status true|false   Status (one of: true, false)
 ```
 
 ### vergecloud cdn page-rules update
@@ -1556,7 +1898,44 @@ Update the page-rule
 ```text
 vergecloud cdn page-rules update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --acceleration string                           Acceleration (JSON)
+      --cache-any string                              Cache any (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-arg string                              Names of the query-string arguments to include in the cache key, separated by &. Used only when cache_args is false and cache_level is query_string; ignored otherwise. Requests that differ only in other arguments share a cache key only when cache_args is false and cache_arg is nonempty. 
+      --cache-args true|false                         Whether the whole query string is part of the cache key, or only the arguments listed in cache_arg. Applies only when cache_level is query_string. It has no effect when cache_level is off or uri.  | cache_args | cache_arg | Cache key uses | |---|---|---| | true | any value | the whole query string (cache_arg is kept but ignored) | | false | "" | the whole query string | | false | "filter&sort" | only the filter and sort arguments |  false does not remove the query string from the cache key. To ignore the query string, set cache_level to uri.  (one of: true, false)
+      --cache-browser string                          Cache browser (one of: default, 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-by-device-type true|false               Cache by device type (one of: true, false)
+      --cache-bypass-on-cookie true|false             Ignore default behavior in caching set-cookie header (one of: true, false)
+      --cache-cookie string                           Cookie variables to consider in cache (comma separated values)
+      --cache-ignore-vary true|false                  Ignore default behavior in caching vary header (one of: true, false)
+      --cache-level string                            Cache level (one of: off, uri, query_string)
+      --cache-max-age string                          Cache max age (one of: 0s, 1s, 2s, 3s, 4s, 5s, 6s, 7s, 8s, 9s, 10s, 30s, 1m, 3m, 5m, 10m, 30m, 45m, 1h, 3h, 5h, 10h, 12h, 24h, 3d, 7d, 10d, 15d, 30d)
+      --cache-scheme true|false                       Cache scheme (one of: true, false)
+      --change-host-header-for-cname-records string   Change host header for CNAME records
+      --cluster-id string                             Cluster ID
+      --cluster-status true|false                     Cluster status (one of: true, false)
+      --cors-header string                            Cors header
+  -d, --data string                                   Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --domain-id string                              Domain ID
+      --edge-compute-id string                        UUID of an edge compute. Send null to clear it, or omit the field to keep the current value. This field is in alpha version.
+      --fw-status true|false                          Shows whether firewall is enabled or not (one of: true, false)
+      --image-resize string                           Image resize (JSON)
+      --load-balancer string                          Name or ID of the load balancer
+      --origin-cache-control true|false               Origin cache control (one of: true, false)
+      --redirect string                               Redirect (JSON)
+      --req-custom-headers string                     Req custom headers (JSON)
+      --req-hide-headers stringArray                  Req hide headers (repeatable)
+      --res-custom-headers string                     Res custom headers (JSON)
+      --res-hide-headers stringArray                  Res hide headers (repeatable)
+      --rewrite-url string                            You cannot combine rewrite with redirect and secure link
+      --seq int                                       Order of the page-rule
+      --set-upstream-timeout string                   Set upstream timeout (JSON)
+      --slink-md5 stringArray                         Slink md5 (one of: remote_addr, file, expires, url, uri) (repeatable)
+      --slink-secret string                           Slink secret
+      --slink-status true|false                       Secure link is enabled or not (one of: true, false)
+      --status true|false                             Is the page-rule enabled? (one of: true, false)
+      --url string                                    URL pattern of target pages
+      --url-type string                               This flag is deprecated in favor of is_protected flag (one of: default, index, directory, extension, page, regex)
+      --waf-status true|false                         WAF status (one of: true, false)
 ```
 
 ## vergecloud cdn rate-limiting
@@ -1574,7 +1953,10 @@ Change priority of Rate limiting's rules
 ```text
 vergecloud cdn rate-limiting actions reprioritize <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --after-rule-id string    ID of the rule you want to be prior to the selected rule
+      --before-rule-id string   ID of the rule you want to follow the selected rule
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --rule-id string          ID of the rule you want to move (required)
 ```
 
 ### vergecloud cdn rate-limiting rules
@@ -1588,7 +1970,18 @@ Store new Rate limiting rule
 ```text
 vergecloud cdn rate-limiting rules create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string                 Action (one of: challenge, block)
+      --action-details string         Action details (JSON)
+      --allowed-methods stringArray   Allowed methods (one of: POST, GET, PUT, HEAD, DELETE, OPTIONS) (repeatable)
+      --block-duration int            Block duration
+      --burst int                     Burst
+  -d, --data string                   Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string            Description
+      --exclude-sources stringArray   Exclude sources (repeatable)
+      --is-enabled true|false         Enabled (one of: true, false)
+      --rate int                      Rate (required)
+      --time-duration int             Time duration (required)
+      --url-pattern string            - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-].  (required)
 ```
 
 ### vergecloud cdn rate-limiting rules delete
@@ -1630,7 +2023,18 @@ Update the Rate limiting's rule
 ```text
 vergecloud cdn rate-limiting rules update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string                 Action (one of: challenge, block)
+      --action-details string         Action details (JSON)
+      --allowed-methods stringArray   Allowed methods (one of: POST, GET, PUT, HEAD, DELETE, OPTIONS) (repeatable)
+      --block-duration int            Block duration
+      --burst int                     Burst
+  -d, --data string                   Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string            Description
+      --exclude-sources stringArray   Exclude sources (repeatable)
+      --is-enabled true|false         Enabled (one of: true, false)
+      --rate int                      Rate
+      --time-duration int             Time duration
+      --url-pattern string            - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-]. 
 ```
 
 ### vergecloud cdn rate-limiting settings
@@ -1652,7 +2056,9 @@ Update domain's Rate limiting configuration
 ```text
 vergecloud cdn rate-limiting settings update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                   Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --ddos-detection true|false     Ddos detection (one of: true, false)
+      --exclude-sources stringArray   Exclude sources (repeatable)
 ```
 
 ## vergecloud cdn reports
@@ -1925,7 +2331,11 @@ Create a response transform preset
 ```text
 vergecloud cdn response-transforms create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string   Description
+      --name string          Name (required)
+      --seq int              Priority of the preset within the domain; higher values are applied first (required)
+      --transforms string    Transforms (JSON) (required)
 ```
 
 ### vergecloud cdn response-transforms delete
@@ -1965,7 +2375,11 @@ Update a response transform preset
 ```text
 vergecloud cdn response-transforms update <domain> <responsetransform> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string          Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string   Description
+      --name string          Name
+      --seq int              Priority of the preset within the domain; higher values are applied first
+      --transforms string    Transforms (JSON)
 ```
 
 ## vergecloud cdn smart-checker
@@ -2101,7 +2515,20 @@ Update domain's SSL settings
 ```text
 vergecloud cdn ssl update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --certificate string              a user uploaded certificate's uuid or managed
+      --certificate-key-type string     Certificate key type (one of: rsa, ec)
+  -d, --data string                     Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --fingerprint-status true|false   Whether Domain is using fingerprint or not (one of: true, false)
+      --hsts-max-age string             HSTS max age directive (one of: 1mo, 2mo, 3mo, 4mo, 5mo, 6mo, 12mo, 24mo)
+      --hsts-preload true|false         HSTS preload (one of: true, false)
+      --hsts-status true|false          Whether HSTS is enabled (one of: true, false)
+      --hsts-subdomain true|false       HSTS subdomain (one of: true, false)
+      --https-redirect true|false       HTTPS redirect (one of: true, false)
+      --quic-status true|false          Whether QUIC is enabled (one of: true, false)
+      --replace-http true|false         Replace HTTP with HTTPs in HTML and JS sources (one of: true, false)
+      --ssl-status true|false           Whether Domain is using ssl module or not (one of: true, false)
+      --tls-version string              Minimum version of TLS. Empty ('') means default. (one of: TLSv1, TLSv1.1, TLSv1.2, TLSv1.3)
+      --verify-sni true|false           When true, verify that the TLS SNI matches the requested hostname (one of: true, false)
 ```
 
 ## vergecloud cdn transport-layer-proxy
@@ -2115,7 +2542,17 @@ Create new transport layer proxy
 ```text
 vergecloud cdn transport-layer-proxy create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --app-name string                  App name (required)
+      --balance-algorithm string         Balance algorithm (one of: roundrobin, leastconn, source) (required)
+  -d, --data string                      Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string               Description
+      --domain string                    Domain (required)
+      --firewall-default-action string   Firewall default action (one of: allow, deny) (required)
+      --firewalls string                 Firewalls (JSON)
+      --ip string                        IP
+      --port int                         Port
+      --proxy-protocol string            Proxy protocol (one of: off, send-proxy, send-proxy-v2) (required)
+      --servers string                   Servers (JSON)
 ```
 
 ### vergecloud cdn transport-layer-proxy delete
@@ -2154,7 +2591,14 @@ Update a transport layer proxy
 ```text
 vergecloud cdn transport-layer-proxy update <domain> <transportlayerproxyid> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --app-name string                  App name (required)
+      --balance-algorithm string         Balance algorithm (one of: roundrobin, leastconn, source) (required)
+  -d, --data string                      Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string               Description
+      --firewall-default-action string   Firewall default action (one of: allow, deny)
+      --firewalls string                 Firewalls (JSON)
+      --proxy-protocol string            Proxy protocol (one of: off, send-proxy, send-proxy-v2) (required)
+      --servers string                   Servers (JSON)
 ```
 
 ## vergecloud cdn waf
@@ -2204,7 +2648,8 @@ Add new WAF package to domain
 ```text
 vergecloud cdn waf packages create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string   Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --id string     ID (required)
 ```
 
 ### vergecloud cdn waf packages delete
@@ -2242,7 +2687,10 @@ Change priority of WAF packages
 ```text
 vergecloud cdn waf packages reprioritize <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --after-package-id string    ID of the package you want to be prior to the selected package
+      --before-package-id string   ID of the package you want to follow the selected package
+  -d, --data string                Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --package-id string          ID of the package you want to move (required)
 ```
 
 ### vergecloud cdn waf packages rulesets
@@ -2264,7 +2712,13 @@ Update the WAF package
 ```text
 vergecloud cdn waf packages update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string                     Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --disabled-rules stringArray      It will be filled by default disabled rules when it's not provided (repeatable)
+      --disabled-rulesets stringArray   It will be filled by default disabled rulesets when it's not provided (repeatable)
+      --is-enabled true|false           Enabled (one of: true, false)
+      --params string                   parameters of the package (JSON)
+      --params-schema string            JSON-schema of parameters of the package (JSON)
+      --provider string                 Provider (JSON)
 ```
 
 ### vergecloud cdn waf reprioritize
@@ -2274,7 +2728,10 @@ Change priority of WAF rules
 ```text
 vergecloud cdn waf reprioritize <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --after-rule-id string    ID of the rule you want to be prior to the selected rule
+      --before-rule-id string   ID of the rule you want to follow the selected rule
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --rule-id string          ID of the rule you want to move (required)
 ```
 
 ### vergecloud cdn waf rules
@@ -2288,7 +2745,13 @@ Create new WAF rule
 ```text
 vergecloud cdn waf rules create <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string           Action (one of: protect, passthrough)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string      Description
+      --exceptions string       WAF rules to exclude for requests that match a passthrough rule, on top of the ones the package already disables. The other WAF rules still apply. On a passthrough rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A protect rule can't have exceptions. (JSON)
+      --is-enabled true|false   Enabled (one of: true, false)
+      --sources stringArray     Sources (repeatable)
+      --url-pattern string      - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-]. 
 ```
 
 ### vergecloud cdn waf rules delete
@@ -2330,7 +2793,13 @@ Update the WAF rule
 ```text
 vergecloud cdn waf rules update <domain> <id> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+      --action string           Action (one of: protect, passthrough)
+  -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --description string      Description
+      --exceptions string       WAF rules to exclude for requests that match a passthrough rule, on top of the ones the package already disables. The other WAF rules still apply. On a passthrough rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A protect rule can't have exceptions. (JSON)
+      --is-enabled true|false   Enabled (one of: true, false)
+      --sources stringArray     Sources (repeatable)
+      --url-pattern string      - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-]. 
 ```
 
 ### vergecloud cdn waf settings
@@ -2352,5 +2821,7 @@ Configure WAF module of the domain
 ```text
 vergecloud cdn waf settings update <domain> [flags]
 
-  -d, --data string   JSON request body, @file, or @- for stdin
+  -d, --data string            Whole JSON request body, @file, or @- for stdin; other flags override its fields
+      --log-redaction string   Log redaction (JSON)
+      --mode string            Mode (one of: off, detect, protect)
 ```

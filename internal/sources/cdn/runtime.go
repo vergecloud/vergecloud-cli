@@ -16,6 +16,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -30,14 +32,16 @@ type operation struct {
 	Tags                      []string
 	HasBody, BodyRequired     bool
 	MediaTypes                []string // declared for the body
+	Body                      string   // key in bodies
 	Params                    []param
 }
 
 type param struct {
 	Name, In, Usage string
-	Type            string // "", bool, int, array or file
+	Type            string // "" or string, bool, int, number, array, file; "" in a body is JSON
 	Required        bool
 	Style           string // set on arrays sent as one delimited value instead of repeated keys
+	Enum            []string
 }
 
 var (
@@ -101,6 +105,7 @@ func Command(authorize func(*http.Request) error) *cobra.Command {
 	root.PersistentFlags().StringP("output", "o", "table", "Output format: table, or json for every field")
 	owner := map[*cobra.Command]string{}
 	for _, op := range operations {
+		op.Params = slices.Concat(op.Params, bodies[op.Body])
 		for _, tag := range op.Tags {
 			cmd := root
 			for _, name := range commandPath(tag, op.ID) {
@@ -179,6 +184,7 @@ func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) 
 	cmd.Short = op.Summary
 	cmd.Args = cobra.ExactArgs(len(names))
 	cmd.RunE = func(cmd *cobra.Command, args []string) error { return op.run(cmd, args, authorize) }
+	cmd.ValidArgsFunction = op.completeArgs(authorize)
 
 	flags := cmd.Flags()
 	if op.isDelete() {
@@ -187,9 +193,16 @@ func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) 
 	flagNames := op.flagNames()
 	for i, p := range op.Params {
 		name := flagNames[i]
+		p.Usage = p.usage()
 		switch p.Type {
 		case "bool":
-			flags.Bool(name, false, p.Usage)
+			if p.In == "body" {
+				flags.Var(new(setting), name, p.Usage)
+			} else {
+				flags.Bool(name, false, p.Usage)
+			}
+		case "number":
+			flags.Float64(name, 0, p.Usage)
 		case "int":
 			flags.Int64(name, 0, p.Usage)
 		case "array":
@@ -199,17 +212,252 @@ func (op operation) configure(cmd *cobra.Command, authorize func(*http.Request) 
 		default:
 			flags.String(name, "", p.Usage)
 		}
-		if p.Required {
+		if p.Required && p.In != "body" { // --data can hold the body ones
 			_ = cmd.MarkFlagRequired(name)
 		}
-	}
-	// ponytail: JSON bodies are passed whole; add per-property flags if users ask.
-	if op.HasBody {
-		flags.StringP("data", "d", "", "JSON request body, @file, or @- for stdin")
-		if op.BodyRequired {
-			_ = cmd.MarkFlagRequired("data")
+		if values := p.values(); values != nil {
+			_ = cmd.RegisterFlagCompletionFunc(name, cobra.FixedCompletions(values, cobra.ShellCompDirectiveNoFileComp))
+		} else if p.Type != "file" {
+			_ = cmd.RegisterFlagCompletionFunc(name, cobra.NoFileCompletions)
 		}
 	}
+	if op.HasBody {
+		flags.StringP("data", "d", "", "Whole JSON request body, @file, or @- for stdin; other flags override its fields")
+	}
+}
+
+// setting is a boolean flag that takes a value, --enabled false: a body field is turned off as often as on.
+type setting bool
+
+func (s *setting) String() string { return strconv.FormatBool(bool(*s)) }
+func (s *setting) Type() string   { return "true|false" }
+func (s *setting) Set(v string) error {
+	b, err := strconv.ParseBool(v)
+	if err != nil {
+		return errors.New("use true or false")
+	}
+	*s = setting(b)
+	return nil
+}
+
+func (p param) values() []string {
+	if p.Type == "bool" && p.In == "body" {
+		return []string{"true", "false"}
+	}
+	return slices.DeleteFunc(slices.Clone(p.Enum), func(v string) bool { return v == "" })
+}
+
+// usage is the help line of a flag: what it is, what it takes and whether it must be set.
+func (p param) usage() string {
+	s := strings.ReplaceAll(p.Usage, "`", "") // pflag reads backquotes as the value's name
+	if p.In != "body" {
+		return s
+	}
+	if s == "" {
+		s = label(p.Name)
+	}
+	if values := p.values(); values != nil {
+		s += " (one of: " + strings.Join(values, ", ") + ")"
+	}
+	if p.Type == "" && p.Enum == nil {
+		s += " (JSON)"
+	}
+	if p.Required {
+		s += " (required)"
+	}
+	return s
+}
+
+// completeArgs suggests the names or IDs an argument can take, then the flags.
+func (op operation) completeArgs(authorize func(*http.Request) error) cobra.CompletionFunc {
+	return func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		const none = cobra.ShellCompDirectiveNoFileComp
+		names := pathParam.FindAllStringSubmatchIndex(op.Path, -1)
+		if len(args) >= len(names) {
+			var flags []string
+			for i, name := range op.flagNames() {
+				if f := cmd.Flags().Lookup(name); !f.Changed && op.Params[i].In == "body" {
+					flags = append(flags, "--"+name+"\t"+f.Usage)
+				}
+			}
+			return flags, none
+		}
+		at := names[len(args)]
+		name := op.Path[at[2]:at[3]]
+		list, ok := listOf(strings.TrimSuffix(op.Path[:at[0]], "/"), name)
+		path, err := fillPath(list.Path, args)
+		if !ok || err != nil || authorize == nil {
+			return nil, none
+		}
+		// ponytail: one page; typing more narrows it where the list has a search.
+		query := url.Values{}
+		for _, p := range list.Params {
+			switch {
+			case p.Name == "per_page":
+				query.Set(p.Name, "100")
+			case p.Name == "search" && toComplete != "":
+				query.Set(p.Name, toComplete)
+			}
+		}
+		if len(query) > 0 {
+			path += "?" + query.Encode()
+		}
+		req, err := http.NewRequestWithContext(cmd.Context(), http.MethodGet, endpoint()+path, nil)
+		if err != nil || authorize(req) != nil {
+			return nil, none
+		}
+		req.Header.Set("Accept", "application/json")
+		req.Header.Set("User-Agent", "vergecloud-cli")
+		resp, err := httpClient(5 * time.Second).Do(req)
+		if err != nil {
+			return nil, none
+		}
+		defer resp.Body.Close()
+		raw, err := io.ReadAll(resp.Body)
+		if err != nil || resp.StatusCode != http.StatusOK {
+			return nil, none
+		}
+		v, _ := parse(raw)
+		if obj, ok := v.(object); ok {
+			v = obj.fields["data"]
+		}
+		rows, _ := v.([]any)
+		var found []string
+		for _, r := range rows {
+			row, _ := r.(object)
+			value := text("", row.fields[name])
+			if value == "" {
+				value = text("", row.fields["id"])
+			}
+			if value == "" || !strings.HasPrefix(value, toComplete) {
+				continue
+			}
+			var about []string
+			for _, k := range columns {
+				if s := text(k, row.fields[k]); s != "" && s != value && len(about) < 3 {
+					about = append(about, s)
+				}
+			}
+			found = append(found, value+"\t"+strings.Join(about, ", "))
+		}
+		return found, none
+	}
+}
+
+// listOf finds the operation listing the values of a path param: for one named
+// after its resource the top-level list, so /ssl/{domain} takes its domains from
+// /domains, else the one at the path before it.
+func listOf(prefix, name string) (operation, bool) {
+	get := func(path string) (operation, bool) {
+		i := slices.IndexFunc(operations, func(o operation) bool {
+			return o.Path == path && strings.EqualFold(o.Method, http.MethodGet)
+		})
+		if i < 0 {
+			return operation{}, false
+		}
+		return operations[i], true
+	}
+	for _, o := range operations {
+		if parent, ok := strings.CutSuffix(o.Path, "/{"+name+"}"); ok && name != "id" && !strings.Contains(parent, "{") {
+			if list, ok := get(parent); ok {
+				return list, true
+			}
+		}
+	}
+	return get(prefix)
+}
+
+// fillPath puts the arguments into the path params, in order.
+func fillPath(path string, args []string) (string, error) {
+	for _, a := range args {
+		if a == "" || a == "." || a == ".." {
+			return "", fmt.Errorf("invalid argument %q", a)
+		}
+	}
+	i := -1
+	return pathParam.ReplaceAllStringFunc(path, func(string) string {
+		i++
+		return url.PathEscape(args[i])
+	}), nil
+}
+
+// endpoint is the API's base URL. VERGECLOUD_ENDPOINT replaces scheme and host, as in the Terraform provider.
+func endpoint() string {
+	base := os.Getenv("VERGECLOUD_ENDPOINT")
+	if base == "" {
+		base = strings.TrimSuffix(serverURL, contextPath)
+	}
+	return strings.TrimRight(base, "/") + contextPath
+}
+
+// Go forwards custom headers across hosts, so a redirect could leak credentials.
+func httpClient(timeout time.Duration) *http.Client {
+	return &http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}}
+}
+
+// jsonBody is --data with the fields given as flags set in it, nil without any of them.
+func (op operation) jsonBody(cmd *cobra.Command) ([]byte, error) {
+	var raw []byte
+	hasData := cmd.Flags().Changed("data")
+	if hasData {
+		data, _ := cmd.Flags().GetString("data")
+		var err error
+		if raw, err = readData(cmd.InOrStdin(), data); err != nil {
+			return nil, err
+		}
+		if !json.Valid(raw) {
+			return nil, errors.New("--data is not valid JSON")
+		}
+	}
+	fields := map[string]any{}
+	var missing []string
+	for i, name := range op.flagNames() {
+		p, f := op.Params[i], cmd.Flags().Lookup(name)
+		if p.In != "body" {
+			continue
+		}
+		if !f.Changed {
+			if p.Required {
+				missing = append(missing, "\n  --"+name+"  "+f.Usage)
+			}
+			continue
+		}
+		switch value := f.Value.String(); p.Type {
+		case "string":
+			fields[p.Name] = value
+		case "array":
+			fields[p.Name] = f.Value.(pflag.SliceValue).GetSlice()
+		default:
+			if !json.Valid([]byte(value)) {
+				return nil, fmt.Errorf("--%s is not valid JSON", name)
+			}
+			fields[p.Name] = json.RawMessage(value)
+		}
+	}
+	switch {
+	case hasData && len(fields) == 0:
+		return raw, nil
+	case hasData:
+		var base map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &base); err != nil {
+			return nil, errors.New("--data must be a JSON object to combine it with other flags")
+		}
+		for k, v := range base {
+			if _, ok := fields[k]; !ok {
+				fields[k] = v
+			}
+		}
+	case len(missing) > 0 && (len(fields) > 0 || op.BodyRequired):
+		return nil, errors.New("missing required flags:" + strings.Join(missing, "") + "\nOr pass the whole body with --data.")
+	case len(fields) == 0:
+		if op.BodyRequired || strings.EqualFold(op.Method, http.MethodPatch) {
+			return nil, errors.New("nothing to send: set at least one field, see --help, or pass --data")
+		}
+		return nil, nil
+	}
+	return json.Marshal(fields)
 }
 
 func isTerminal(stream any) bool {
@@ -270,21 +518,10 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 		return fmt.Errorf("invalid --output %q: use table or json", format)
 	}
 
-	endpoint := os.Getenv("VERGECLOUD_ENDPOINT") // scheme and host, as in the Terraform provider
-	if endpoint == "" {
-		endpoint = strings.TrimSuffix(serverURL, contextPath)
+	path, err := fillPath(op.Path, args)
+	if err != nil {
+		return err
 	}
-
-	for _, a := range args {
-		if a == "" || a == "." || a == ".." {
-			return fmt.Errorf("invalid argument %q", a)
-		}
-	}
-	i := -1
-	path := pathParam.ReplaceAllStringFunc(op.Path, func(string) string {
-		i++
-		return url.PathEscape(args[i])
-	})
 
 	query, header := url.Values{}, http.Header{}
 	var body bytes.Buffer
@@ -328,20 +565,18 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 	} else {
 		body.Reset()
 	}
-	if op.HasBody && cmd.Flags().Changed("data") {
-		data, _ := cmd.Flags().GetString("data")
-		raw, err := readData(cmd.InOrStdin(), data)
+	if op.HasBody {
+		raw, err := op.jsonBody(cmd)
 		if err != nil {
 			return err
 		}
-		if !json.Valid(raw) {
-			return errors.New("--data is not valid JSON")
+		if raw != nil {
+			contentType = op.jsonType()
+			body.Write(raw)
 		}
-		contentType = op.jsonType()
-		body.Write(raw)
 	}
 
-	target := strings.TrimRight(endpoint, "/") + contextPath + path
+	target := endpoint() + path
 	if len(query) > 0 {
 		target += "?" + query.Encode()
 	}
@@ -362,11 +597,8 @@ func (op operation) run(cmd *cobra.Command, args []string, authorize func(*http.
 		return err
 	}
 
-	// Go forwards custom headers across hosts, so a redirect could leak credentials.
 	// ponytail: one fixed limit for the whole request; add a --timeout flag if large files need more.
-	client := &http.Client{Timeout: 5 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error {
-		return http.ErrUseLastResponse
-	}}
+	client := httpClient(5 * time.Minute)
 	done := spin(cmd.ErrOrStderr())
 	resp, err := client.Do(req)
 	if err != nil {
