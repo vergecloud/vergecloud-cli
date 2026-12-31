@@ -26,11 +26,19 @@ case $url in
 esac
 EOF
 chmod +x "$tmp/bin/curl"
-export FAKE="$tmp" PATH="$tmp/bin:$PATH"
+mkdir "$tmp/home"
+export FAKE="$tmp" PATH="$tmp/bin:$PATH" HOME="$tmp/home" SHELL=/bin/zsh
+unset ZDOTDIR XDG_DATA_HOME XDG_CONFIG_HOME
 
 sed s/__VERSION__/1.2.3/ install.sh >"$tmp/install.sh" # as in .goreleaser.yml
 
 INSTALL_DIR="$tmp/good dir" sh "$tmp/install.sh"
+INSTALL_DIR="$tmp/good dir" sh "$tmp/install.sh" # An update adds no second line.
+[ "$(grep -c 'completion zsh' "$HOME/.zshrc")" = 1 ]
+(cd "$tmp" && INSTALL_DIR="it's" sh ./install.sh)
+grep -q "'/.*/it'\\\\''s/vergecloud' completion zsh" "$HOME/.zshrc"
+SHELL=/bin/bash INSTALL_DIR="$tmp/good dir" sh "$tmp/install.sh"
+[ "$(cat "$HOME/.local/share/bash-completion/completions/vergecloud")" = fake-cli ]
 [ "$("$tmp/good dir/vergecloud")" = fake-cli ]
 
 if SUM=bad INSTALL_DIR="$tmp/bad" sh "$tmp/install.sh"; then

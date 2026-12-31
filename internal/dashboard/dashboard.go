@@ -1,4 +1,5 @@
-// Package dashboard is the read-only full-screen view opened by `vergecloud` alone.
+// Package dashboard is the full-screen view opened by `vergecloud` alone. It only
+// changes settings through the fixes of the Checkup tab, after a confirmation.
 package dashboard
 
 import (
@@ -16,10 +17,11 @@ const (
 	tabTLS
 	tabSecurity
 	tabCaching
+	tabCheckup
 )
 
 var (
-	tabs    = []string{"Overview", "DNS", "SSL/TLS", "Security", "Caching"}
+	tabs    = []string{"Overview", "DNS", "SSL/TLS", "Security", "Caching", "Checkup"}
 	periods = []string{"24h", "7d", "30d"}
 )
 
@@ -35,6 +37,11 @@ type (
 		key string
 		result
 	}
+	fixed struct {
+		domain, key string
+		check       string
+		ok          bool
+	}
 )
 
 type model struct {
@@ -46,6 +53,7 @@ type model struct {
 	// Results are stored by page, so a late response never lands on another page.
 	results map[string]result
 	pending map[string]bool
+	stale   map[string]bool // Pending pages requested before a fix.
 
 	domain      *domain // nil on the domain list
 	tab, period int
@@ -53,6 +61,9 @@ type model struct {
 	home        int // cursor of the domain list, restored by "back"
 	filter      string
 	filtering   bool
+
+	confirm *check          // The fix waiting for a yes.
+	applied map[string]bool // Fixes sent, by page and check.
 }
 
 // Run shows the dashboard until the user quits.
@@ -66,7 +77,7 @@ func Run(ctx context.Context, authorize func(*http.Request) error) error {
 func newModel(ctx context.Context, authorize func(*http.Request) error) *model {
 	return &model{
 		ctx: ctx, api: newClient(authorize), period: 1,
-		results: map[string]result{}, pending: map[string]bool{},
+		results: map[string]result{}, pending: map[string]bool{}, stale: map[string]bool{}, applied: map[string]bool{},
 	}
 }
 
@@ -95,6 +106,14 @@ func (m *model) load(force bool) tea.Cmd {
 	}
 	m.pending[key] = true
 	d, tab, period := m.domain, m.tab, periods[m.period]
+	if d != nil && tab == tabCheckup {
+		c := newCheckup(string(d.Name), m.api)
+		m.results[key] = result{data: c} // Shows each check as it finishes.
+		return func() tea.Msg {
+			err := c.run(m.ctx)
+			return loaded{key, result{c, err, time.Now()}}
+		}
+	}
 	return func() tea.Msg {
 		var r result
 		if d == nil {
@@ -116,8 +135,28 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nextTick()
 	case loaded:
 		delete(m.pending, msg.key)
+		if m.stale[msg.key] {
+			delete(m.stale, msg.key)
+			return m, m.load(false)
+		}
 		m.results[msg.key] = msg.result
 		m.move(0)
+	case fixed:
+		delete(m.pending, msg.key)
+		if msg.ok {
+			m.applied[msg.key+msg.check] = true
+			for key := range m.results { // The other tabs may show the old setting.
+				if strings.HasPrefix(key, msg.domain+"/") {
+					delete(m.results, key)
+				}
+			}
+			for key := range m.pending {
+				if strings.HasPrefix(key, msg.domain+"/") {
+					m.stale[key] = true
+				}
+			}
+			return m, m.load(false)
+		}
 	case tea.KeyPressMsg:
 		if m.filtering {
 			m.edit(msg)
@@ -145,6 +184,16 @@ func (m *model) edit(msg tea.KeyPressMsg) {
 }
 
 func (m *model) press(key string) tea.Cmd {
+	if k := m.confirm; k != nil && key != "ctrl+c" {
+		m.confirm = nil
+		if key != "y" {
+			return nil
+		}
+		page, name := m.key(), string(m.domain.Name)
+		c := m.results[page].data.(*checkup)
+		m.pending[page] = true
+		return func() tea.Msg { return fixed{name, page, k.ID, c.apply(m.ctx, *k)} }
+	}
 	switch key {
 	case "q", "ctrl+c":
 		return tea.Quit
@@ -185,7 +234,11 @@ func (m *model) press(key string) tea.Cmd {
 		return m.show((m.tab + 1) % len(tabs))
 	case "shift+tab", "left", "h":
 		return m.show((m.tab + len(tabs) - 1) % len(tabs))
-	case "1", "2", "3", "4", "5":
+	case "f", "enter":
+		if k := m.check(); k != nil && k.change.path != "" && !m.pending[m.key()] {
+			m.confirm = k
+		}
+	case "1", "2", "3", "4", "5", "6":
 		return m.show(int(key[0] - '1'))
 	case "p":
 		if m.tab == tabOverview {
@@ -213,6 +266,21 @@ func (m *model) open() tea.Cmd {
 func (m *model) show(tab int) tea.Cmd {
 	m.tab, m.cursor, m.filter = tab, 0, ""
 	return m.load(false)
+}
+
+// check is the selected row of the Checkup tab.
+func (m *model) check() *check {
+	c, ok := m.results[m.key()].data.(*checkup)
+	_, rows := m.rows()
+	if !ok || m.cursor >= len(rows) {
+		return nil
+	}
+	for _, k := range c.rows(false) {
+		if k.Name == rows[m.cursor][1] {
+			return &k
+		}
+	}
+	return nil
 }
 
 func (m *model) move(by int) {
@@ -258,6 +326,11 @@ func (m *model) rows() (head []string, rows [][]string) {
 		head = []string{"#", "RULE", "ACTION", "STATUS", "FILTER"}
 		for _, r := range data.Rules {
 			rows = append(rows, []string{string(r.Priority), string(r.Name), string(r.Action), onOff(r.Enabled), string(r.Filter)})
+		}
+	case *checkup:
+		head = []string{"AREA", "CHECK", "STATUS", "RESULT"}
+		for _, k := range data.rows(false) {
+			rows = append(rows, []string{k.Area, k.Name, mark(k.Status, m.frame), data.detail(k)})
 		}
 	}
 	if m.filter == "" {

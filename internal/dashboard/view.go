@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	minWidth, minHeight = 72, 20
+	minWidth, minHeight = 73, 20
 
 	// Outlined letters. Dots are outside the letters, where the background shows.
 	logo = "╭─╮╭─╮.╭───╮.╭────╮.╭────╮.╭───╮...╭───╮.╭─╮...╭────╮.╭─╮╭─╮.╭───╮.\n" +
@@ -98,6 +98,9 @@ func (m *model) footer(w int) string {
 	if m.filtering {
 		return ansi.Truncate(brand.Render("/")+m.filter+brand.Render("▏")+dim.Render("  enter keep · esc clear"), w, "…")
 	}
+	if m.confirm != nil {
+		return brand.Render("y") + dim.Render(" apply the fix · any other key cancels")
+	}
 	keys := []string{"↑↓", "move", "enter", "open", "/", "filter", "r", "refresh", "q", "quit"}
 	if m.domain != nil {
 		keys = []string{"←→", "tabs", "r", "refresh", "esc", "back", "q", "quit"}
@@ -105,6 +108,9 @@ func (m *model) footer(w int) string {
 			keys = append([]string{"p", "period"}, keys...)
 		} else if head, _ := m.rows(); head != nil {
 			keys = append([]string{"↑↓", "move", "/", "filter"}, keys...)
+		}
+		if k := m.check(); k != nil && k.change.path != "" {
+			keys = append([]string{"f", "fix"}, keys...)
 		}
 	}
 	var parts []string
@@ -130,6 +136,13 @@ func (m *model) body(w, h int) string {
 	switch data := r.data.(type) {
 	case overview:
 		return m.overview(data, w, h)
+	case *checkup:
+		k := m.check()
+		if k == nil {
+			return m.grid(w, h)
+		}
+		info := panel(k.Area+": "+k.Name, w, m.advice(*k, data.detail(*k), w-4, h-7)) // The grid needs 5 lines and the border 2.
+		return m.grid(w, h-lipgloss.Height(info)-1) + "\n\n" + info
 	case caching:
 		return panel("Cache", w, fields(
 			"Mode", map[text]string{"off": "○ off", "uri": "● by path", "query_string": "● by path and query string"}[data.Status],
@@ -165,6 +178,38 @@ func (m *model) body(w, h int) string {
 		return top + "\n\n" + m.grid(w, h-lipgloss.Height(top)-1)
 	}
 	return m.grid(w, h)
+}
+
+// advice is the full result of a check, its fix and the button that applies it.
+// A result too long for h lines is cut, never the button.
+func (m *model) advice(k check, detail string, w, h int) string {
+	out := []string{paint(mark(k.Status, m.frame)) + "  " + detail}
+	if k.Fix != "" {
+		out = append(out, k.Fix)
+	}
+	if k.Command != "" {
+		out = append(out, brand.Render(k.Command))
+	}
+	action := ""
+	switch {
+	case k.change.path == "":
+	case m.confirm != nil:
+		action = warn.Render("Run this on "+string(m.domain.Name)+" now?") + "  " + chip.Render("y Yes") + "  " + dim.Render("n No")
+	case m.pending[m.key()]:
+	case k.problem != "":
+		action = chip.Render("f Try again") + "  " + bad.Render("Not applied: "+k.problem) // Button first: a long reason is cut.
+	case m.applied[m.key()+k.ID]:
+		action = dim.Render("Applied. The edge may need a moment; press r to check again.")
+	default:
+		action = chip.Render("f Fix")
+	}
+	fit := lipgloss.NewStyle().Width(w)
+	text := strings.Join(out, "\n")
+	if action == "" {
+		return fit.MaxHeight(h).Render(text)
+	}
+	action = fit.MaxHeight(h - 1).Render(action)
+	return fit.MaxHeight(h-lipgloss.Height(action)).Render(text) + "\n" + action
 }
 
 func (m *model) overview(o overview, w, h int) string {
@@ -430,11 +475,15 @@ func onOff(t text) string {
 // paint colours a badge by its state and leaves other text alone.
 func paint(s string) string {
 	switch {
-	case strings.HasPrefix(s, "● "):
+	case strings.HasPrefix(s, "● "), strings.HasPrefix(s, "✓ "):
 		return good.Render(s)
-	case s == "○ off", s == "○ inactive", s == "○ dns only":
+	case s == "○ off", s == "○ inactive", s == "○ dns only", s == "○ skipped":
 		return dim.Render(s)
-	case strings.HasPrefix(s, "○ "):
+	case strings.HasPrefix(s, "✗ "):
+		return bad.Bold(true).Render(s)
+	case strings.HasSuffix(s, " checking"):
+		return brand.Render(s)
+	case strings.HasPrefix(s, "○ "), strings.HasPrefix(s, "! "):
 		return warn.Render(s)
 	}
 	return s

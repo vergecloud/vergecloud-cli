@@ -25,6 +25,27 @@ sha256() {
 	fi
 }
 
+# Sets up the Tab key for the user's shell.
+completion() {
+	case ${SHELL:-} in
+	*/bash)
+		file=${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/vergecloud
+		mkdir -p "${file%/*}" && "$1" completion bash >"$file"
+		;;
+	*/fish)
+		file=${XDG_CONFIG_HOME:-$HOME/.config}/fish/completions/vergecloud.fish
+		mkdir -p "${file%/*}" && "$1" completion fish >"$file"
+		;;
+	*/zsh) # Has no directory of its own for this, so it needs a line in .zshrc.
+		file=${ZDOTDIR:-$HOME}/.zshrc
+		bin=$(printf '%s\n' "$1" | sed "s/'/'\\\\''/g") # A quote in the path must not end the string.
+		row="[ -x '$bin' ] && { (( \$+functions[compdef] )) || { autoload -Uz compinit && compinit; }; source <('$bin' completion zsh); }"
+		grep -Fqxs "$row" "$file" || printf '\n# VergeCloud CLI completion\n%s\n' "$row" >>"$file"
+		;;
+	*) return 0 ;;
+	esac && echo "Tab completion: $file (open a new terminal to use it)"
+}
+
 # Called on the last line, so a partly downloaded script does nothing.
 main() {
 	case $version in
@@ -74,12 +95,14 @@ main() {
 
 	tar -xzf "$tmp/$file" -C "$tmp" vergecloud
 	mkdir -p "$dir"
+	dir=$(CDPATH="" cd -- "$dir" && pwd) # .zshrc needs the full path.
 	# Copy then rename: replacing a running binary in place fails or corrupts it.
 	cp "$tmp/vergecloud" "$dir/.vergecloud.new"
 	chmod 755 "$dir/.vergecloud.new"
 	mv -f "$dir/.vergecloud.new" "$dir/vergecloud"
 
 	echo "Installed $dir/vergecloud"
+	completion "$dir/vergecloud" || echo "Tab completion was not set up. See: vergecloud completion --help"
 	case :$PATH: in
 	*:"$dir":*) echo "Run: vergecloud login" ;;
 	*) echo "Add $dir to your PATH, then run: vergecloud login" ;;

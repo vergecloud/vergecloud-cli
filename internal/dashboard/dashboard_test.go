@@ -21,7 +21,12 @@ func TestDashboard(t *testing.T) {
 			{"type":"mx","name":"@","value":{"host":"mail.example","priority":10},"ttl":120,"cloud":false}]}`,
 		"/cdn/v1/ssl/a.example": `{"data":{"ssl_status":true,"certificates":[{"active":true,"domain_names":["a.example"],"expiry_date":"2020-01-01T00:00:00Z"}]}}`,
 	}
+	var sent string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			body, _ := io.ReadAll(r.Body)
+			sent = r.Method + " " + string(body)
+		}
 		reply, ok := replies[r.URL.Path]
 		if !ok {
 			w.WriteHeader(http.StatusNotFound)
@@ -78,8 +83,76 @@ func TestDashboard(t *testing.T) {
 	}
 	run(m.press("4"))
 	expect("security", "Could not load this page", "Route not found (status 404)")
+
+	// A fix is only sent after a yes, and then the checks run again.
+	c := newCheckup("a.example", m.api)
+	c.set("waf", caution, "off", "Start in detect mode.", "waf settings update a.example")
+	c.offer("waf", http.MethodPatch, "/waf/a.example/settings", `{"mode":"detect"}`)
+	m.press("6")
+	m.Update(loaded{m.key(), result{data: c}})
+	if m.press("f"); m.confirm != nil {
+		t.Error("offered a fix for a check without one")
+	}
+	for m.check().ID != "waf" {
+		m.press("down")
+	}
+	expect("checkup", "! warning", "Start in detect mode.", "f Fix")
+	m.press("f")
+	expect("confirm", "Run this on a.example now?")
+	if cmd := m.press("n"); cmd != nil || m.confirm != nil {
+		t.Error("n did not cancel the fix")
+	}
+	m.press("f")
+	run(m.press("y"))
+	expect("refused fix", "Not applied: Route not found (status 404)")
+	replies["/cdn/v1/waf/a.example/settings"] = `{"data":{}}`
+	m.press("f")
+	run(m.press("y"))
+	if want := `PATCH {"mode":"detect"}`; sent != want {
+		t.Errorf("sent %q, want %q", sent, want)
+	}
+	if !m.pending[m.key()] || m.results[m.key()].data == any(c) {
+		t.Error("the checks did not run again after the fix")
+	}
+	m.Update(tea.WindowSizeMsg{Width: minWidth, Height: minHeight})
+	expect("smallest window", "6 Checkup")
+
+	// A long result leaves room for the button.
+	c = newCheckup("a.example", m.api)
+	c.set("status", caution, strings.Repeat("long result ", 80), "Fix it.", "domains list")
+	c.offer("status", http.MethodGet, "/", "")
+	m.Update(loaded{m.key(), result{data: c}})
+	m.press("home")
+	expect("long result", "long result", "f Fix")
+	c.find("status").problem = strings.Repeat("long reason ", 80)
+	expect("long reason", "Not applied: long reason", "f Try again")
+
+	// A page requested before a fix is requested again after it.
+	m.press("5")
+	m.Update(fixed{"a.example", "a.example/Checkup", "waf", true})
+	if _, cmd := m.Update(loaded{m.key(), result{data: caching{}}}); cmd == nil || m.results[m.key()].data != nil {
+		t.Error("kept settings from before the fix")
+	}
+
 	m.press("esc")
 	expect("back", "Edge network console")
 	m.Update(tea.WindowSizeMsg{Width: 40, Height: 10})
 	expect("small window", "Make the window")
+}
+
+func TestAllPages(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := pageSize
+		if r.FormValue("page") == "2" {
+			n = 1
+		}
+		_, _ = io.WriteString(w, `{"data":[`+strings.Repeat(`{"domain":"a.example"},`, n-1)+`{"domain":"last`+r.FormValue("page")+`.example"}]}`)
+	}))
+	defer server.Close()
+	t.Setenv("VERGECLOUD_ENDPOINT", server.URL)
+
+	list, err := all[domain](t.Context(), newClient(func(*http.Request) error { return nil }), "/domains")
+	if err != nil || len(list) != pageSize+1 || list[pageSize].Name != "last2.example" {
+		t.Errorf("got %d domains, error %v", len(list), err)
+	}
 }

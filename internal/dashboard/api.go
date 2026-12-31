@@ -29,13 +29,17 @@ func (t *text) UnmarshalJSON(raw []byte) error {
 	case 'n', '{', '[':
 		s = ""
 	}
-	*t = text(strings.Map(func(r rune) rune {
+	*t = text(clean(s))
+	return nil
+}
+
+func clean(s string) string {
+	return strings.Map(func(r rune) rune {
 		if unicode.IsPrint(r) {
 			return r
 		}
 		return -1
-	}, s))
-	return nil
+	}, s)
 }
 
 func (t text) on() bool { return t == "true" || t == "on" || t == "1" || t == "active" }
@@ -72,6 +76,22 @@ type record struct {
 	Value json.RawMessage `json:"value"`
 	TTL   text            `json:"ttl"`
 	Cloud text            `json:"cloud"`
+
+	Upstream text `json:"upstream_https"`
+}
+
+type recordValue struct {
+	IP          text `json:"ip"`
+	Priority    text `json:"priority"`
+	Host        text `json:"host"`
+	Target      text `json:"target"`
+	Location    text `json:"location"`
+	Domain      text `json:"domain"`
+	Tag         text `json:"tag"`
+	Value       text `json:"value"`
+	Text        text `json:"text"`
+	Certificate text `json:"certificate"`
+	Port        text `json:"port"`
 }
 
 type certificate struct {
@@ -144,14 +164,21 @@ func newClient(authorize func(*http.Request) error) *client {
 	}
 }
 
-// get decodes the "data" field of a response into data.
 func (c *client) get(ctx context.Context, path string, data any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint+"/cdn/v1"+path, nil)
+	return c.do(ctx, http.MethodGet, path, "", data)
+}
+
+// do decodes the "data" field of a response into data, unless data is nil.
+func (c *client) do(ctx context.Context, method, path, body string, data any) error {
+	req, err := http.NewRequestWithContext(ctx, method, c.endpoint+"/cdn/v1"+path, strings.NewReader(body))
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "vergecloud-cli")
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	c.mu.Lock()
 	err = c.authorize(req)
 	c.mu.Unlock()
@@ -163,12 +190,15 @@ func (c *client) get(ctx context.Context, path string, data any) error {
 		return err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode/100 != 2 {
 		var body struct {
 			Message text `json:"message"`
 		}
 		_ = json.NewDecoder(resp.Body).Decode(&body)
 		return fmt.Errorf("%s (status %d)", cmp.Or(string(body.Message), "API error"), resp.StatusCode)
+	}
+	if data == nil {
+		return nil
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&struct {
 		Data any `json:"data"`
@@ -178,11 +208,26 @@ func (c *client) get(ctx context.Context, path string, data any) error {
 	return nil
 }
 
+// pageSize is the most the API allows for domains.
+const pageSize = 500
+
+// all fetches every page of a list.
+func all[T any](ctx context.Context, c *client, path string) ([]T, error) {
+	var list []T
+	for page := 1; ; page++ {
+		var items []T
+		if err := c.get(ctx, fmt.Sprintf("%s?per_page=%d&page=%d", path, pageSize, page), &items); err != nil {
+			return nil, err
+		}
+		list = append(list, items...)
+		if len(items) < pageSize {
+			return list, nil
+		}
+	}
+}
+
 func (c *client) domains(ctx context.Context) (any, error) {
-	var list []domain
-	// ponytail: first 100 domains; page through when an account has more.
-	err := c.get(ctx, "/domains?per_page=100", &list)
-	return list, err
+	return all[domain](ctx, c, "/domains")
 }
 
 func (c *client) overview(ctx context.Context, name, period string) (any, error) {
@@ -277,9 +322,7 @@ func (c *client) overview(ctx context.Context, name, period string) (any, error)
 }
 
 func (c *client) records(ctx context.Context, name string) (any, error) {
-	var list []record
-	err := c.get(ctx, "/dns/"+name+"/records", &list)
-	return list, err
+	return all[record](ctx, c, "/dns/"+name+"/records")
 }
 
 func (c *client) tls(ctx context.Context, name string) (any, error) {
@@ -290,13 +333,14 @@ func (c *client) tls(ctx context.Context, name string) (any, error) {
 
 func (c *client) security(ctx context.Context, name string) (any, error) {
 	var s security
-	if err := c.get(ctx, "/firewall/"+name+"/rules", &s.Rules); err != nil {
+	var err error
+	if s.Rules, err = all[rule](ctx, c, "/firewall/"+name+"/rules"); err != nil {
 		return nil, err
 	}
 	if err := c.get(ctx, "/firewall/"+name+"/settings", &s.Firewall); err != nil {
 		return nil, err
 	}
-	err := c.get(ctx, "/waf/"+name+"/settings", &s.WAF)
+	err = c.get(ctx, "/waf/"+name+"/settings", &s.WAF)
 	return s, err
 }
 
@@ -322,32 +366,24 @@ func (c *client) load(ctx context.Context, d domain, tab int, period string) (an
 	return c.overview(ctx, name, period)
 }
 
-// target is the value of a DNS record on one line. The API sends a list for
-// A and AAAA, and an object with type-specific fields for the rest.
-func (r record) target() string {
-	type value struct {
-		IP          text `json:"ip"`
-		Priority    text `json:"priority"`
-		Host        text `json:"host"`
-		Target      text `json:"target"`
-		Location    text `json:"location"`
-		Domain      text `json:"domain"`
-		Tag         text `json:"tag"`
-		Value       text `json:"value"`
-		Text        text `json:"text"`
-		Certificate text `json:"certificate"`
-		Port        text `json:"port"`
-	}
-	var list []value
+// values decodes the value of a DNS record. The API sends a list for A and
+// AAAA, and an object with type-specific fields for the rest.
+func (r record) values() []recordValue {
+	var list []recordValue
 	if raw := bytes.TrimSpace(r.Value); len(raw) > 0 && raw[0] == '[' {
 		_ = json.Unmarshal(raw, &list)
 	} else {
-		var one value
+		var one recordValue
 		_ = json.Unmarshal(raw, &one)
 		list = append(list, one)
 	}
+	return list
+}
+
+// target is the value of a DNS record on one line.
+func (r record) target() string {
 	var out []string
-	for _, v := range list {
+	for _, v := range r.values() {
 		var parts []string
 		for _, t := range []text{v.IP, v.Priority, v.Host, v.Target, v.Location, v.Domain, v.Tag, v.Value, v.Text, v.Certificate} {
 			if t != "" {
