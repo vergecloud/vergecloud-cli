@@ -22,15 +22,24 @@ func TestCheckup(t *testing.T) {
 	}
 	_, port, _ := net.SplitHostPort(origin.Addr().String())
 
+	created, proxied, status, posted := "2020-01-01T00:00:00Z", "true", "active", 0
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost && r.URL.Path == "/cdn/v1/smart-checker/example.com" {
+			posted++
+			return
+		}
+		if r.Method == http.MethodPut && r.URL.Path == "/cdn/v1/dns/example.com/records/r1/cloud" {
+			return
+		}
 		reply, ok := map[string]string{
-			"/cdn/v1/domains/example.com":           `{"data":{"type":"partial","status":"active","restriction":[],"plan":{"name":"pro"}}}`,
-			"/cdn/v1/dns/example.com/records":       fmt.Sprintf(`{"data":[{"type":"a","name":"@","cloud":true,"value":[{"ip":"127.0.0.1","port":%s}]}]}`, port),
+			"/cdn/v1/domains/example.com":           `{"data":{"type":"partial","status":"` + status + `","restriction":[],"plan":{"name":"pro"}}}`,
+			"/cdn/v1/dns/example.com/records":       fmt.Sprintf(`{"data":[{"id":"r1","type":"a","name":"@","cloud":%s,"value":[{"ip":"127.0.0.1","port":%s}]}]}`, proxied, port),
 			"/cdn/v1/ssl/example.com":               `{"data":{"ssl_status":true,"tls_version":"TLSv1.3"}}`,
 			"/cdn/v1/waf/example.com/settings":      `{"data":{"is_enabled":false,"mode":"off"}}`,
 			"/cdn/v1/firewall/example.com/settings": `{"data":{"is_enabled":true,"default_action":"al\u001b[2Jlow"}}`,
-			"/cdn/v1/smart-checker/example.com/latest": `{"data":{"created_at":"2020-01-01T00:00:00Z",
-				"details":[{"id":"cloud_icon","status":"troubled"}]}}`,
+			"/cdn/v1/smart-checker/example.com/latest": `{"data":{"created_at":"` + created + `",
+				"details":[{"id":"cloud_icon","status":"troubled"},{"id":"https_redirection","status":"troubled"},
+				{"id":"mx_dns_record","status":"troubled"},{"id":"root_dns_record","status":"safe"}]}}`,
 		}[r.URL.Path]
 		if !ok {
 			w.WriteHeader(http.StatusNotFound)
@@ -104,6 +113,29 @@ func TestCheckup(t *testing.T) {
 			t.Errorf("missing %q in\n%s", want, ansi.Strip(screen))
 		}
 	}
+
+	// An old report can be renewed; each item of a recent one has its own fix.
+	if k := c.find("smart-checker"); k.change != (change{http.MethodPost, "/smart-checker/example.com", ""}) {
+		t.Errorf("no new report offered: %+v", k)
+	}
+	created, proxied, status = time.Now().UTC().Format(time.RFC3339), "false", "moved"
+	c = run()
+	expect(c, map[string]string{"smart-checker": caution, "smart-checker:mx_dns_record": caution})
+	for id, path := range map[string]string{
+		"status":                          "/domains/example.com/cname-setup/check",
+		"smart-checker:https_redirection": "/ssl/example.com",
+		"smart-checker:cloud_icon:r1":     "/dns/example.com/records/r1/cloud",
+		"smart-checker:mx_dns_record":     "",
+	} {
+		if k := c.find(id); k.change.path != path {
+			t.Errorf("%s changes %q, want %q", id, k.change.path, path)
+		}
+	}
+	posted = 0
+	if !c.apply(t.Context(), *c.find("smart-checker:cloud_icon:r1")) || posted != 1 {
+		t.Errorf("a fixed item created %d reports, want 1", posted)
+	}
+	created, proxied, status = "2020-01-01T00:00:00Z", "true", "active"
 
 	// An origin that only accepts the edge is no problem on a site that works.
 	code = http.StatusOK

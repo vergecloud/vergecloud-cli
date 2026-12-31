@@ -69,9 +69,9 @@ vergecloud completion powershell | Out-String | Invoke-Expression
 Run `vergecloud` alone in a terminal to browse your domains: traffic, DNS, SSL/TLS, security,
 caching and a checkup. The keys are listed at the bottom of the screen.
 
-The Checkup tab explains each problem. Where one setting fixes it, press `f`: the dashboard shows
-the exact command, asks for confirmation, applies it and checks again. Nothing else in the
-dashboard changes your settings.
+The Checkup tab explains each problem. Where one request fixes it, press `f`, also for the items
+of the Smart Checker report: the dashboard shows the exact command, asks for confirmation, applies
+it and checks again. Nothing else in the dashboard changes your settings.
 
 ## Checkup
 
