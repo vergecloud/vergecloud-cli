@@ -1954,7 +1954,9 @@ var operations = []operation{
 		Method:  "Get",
 		Path:    "/waf/packages/{packageId}",
 		Summary: "Get WAF package details",
-		Params:  []param{},
+		Params: []param{
+			{Name: unescape(`include`), In: "query", Usage: "Pass `locked` to also list the rules that can't be switched off, and to get the `locked` field on every rule. ", Enum: []string{unescape(`locked`)}},
+		},
 	},
 	{
 		ID:      "global.waf.show-package-rules",
@@ -1963,6 +1965,7 @@ var operations = []operation{
 		Path:    "/waf/packages/{packageId}/rules",
 		Summary: "Get WAF package rules details",
 		Params: []param{
+			{Name: unescape(`include`), In: "query", Usage: "Pass `locked` to also list the rules that can't be switched off, and to get the `locked` field on every rule. ", Enum: []string{unescape(`locked`)}},
 			{Name: unescape(`per_page`), In: "query", Usage: "Set how many items returned per page", Type: "int"},
 			{Name: unescape(`page`), In: "query", Usage: "Set the desired page number", Type: "int"},
 			{Name: unescape(`id`), In: "query", Usage: "WAF package ruleset rule id", Type: "int"},
@@ -2003,7 +2006,9 @@ var operations = []operation{
 		Method:  "Post",
 		Path:    "/waf/{domain}/packages/{id}/rulesets/{ruleset}/reset",
 		Summary: "Reset disabled rules for one ruleset to package defaults",
-		Params:  []param{},
+		Params: []param{
+			{Name: unescape(`include`), In: "query", Usage: "Pass `locked` to also list the rules that can't be switched off, and to get the `locked` field on every rule. ", Enum: []string{unescape(`locked`)}},
+		},
 	},
 	{
 		ID:      "waf.packages.show",
@@ -2011,7 +2016,9 @@ var operations = []operation{
 		Method:  "Get",
 		Path:    "/waf/{domain}/packages/{id}",
 		Summary: "Get WAF package information",
-		Params:  []param{},
+		Params: []param{
+			{Name: unescape(`include`), In: "query", Usage: "Pass `locked` to also list the rules that can't be switched off, and to get the `locked` field on every rule. ", Enum: []string{unescape(`locked`)}},
+		},
 	},
 	{
 		ID:         "waf.packages.store",
@@ -2033,7 +2040,9 @@ var operations = []operation{
 		HasBody:    true,
 		MediaTypes: []string{unescape(`application/json`)},
 		Body:       "DomainWafPackage",
-		Params:     []param{},
+		Params: []param{
+			{Name: unescape(`include`), In: "query", Usage: "Pass `locked` to also list the rules that can't be switched off, and to get the `locked` field on every rule. ", Enum: []string{unescape(`locked`)}},
+		},
 	},
 	{
 		ID:         "waf.reprioritize",
@@ -2542,7 +2551,7 @@ var bodies = map[string][]param{
 		{Name: unescape(`action`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`protect`), unescape(`passthrough`)}},
 		{Name: unescape(`description`), In: "body", Usage: "", Type: "string"},
 		{Name: unescape(`is_enabled`), In: "body", Usage: "", Type: "bool"},
-		{Name: unescape(`exceptions`), In: "body", Usage: "WAF rules to exclude for requests that match a `passthrough` rule, on top of the ones the package already disables. The other WAF rules still apply. On a `passthrough` rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A `protect` rule can't have exceptions.", Type: ""},
+		{Name: unescape(`exceptions`), In: "body", Usage: "WAF rules to exclude for requests that match a `passthrough` rule, on top of the ones the package already disables. The other WAF rules still apply. On a `passthrough` rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A `protect` rule can't have exceptions. A locked rule can't be newly added, and neither can a ruleset that has a locked rule and lists no unlocked rule.", Type: ""},
 	},
 	"WafSettings": {
 		{Name: unescape(`mode`), In: "body", Usage: "", Type: "string", Enum: []string{unescape(`off`), unescape(`detect`), unescape(`protect`)}},

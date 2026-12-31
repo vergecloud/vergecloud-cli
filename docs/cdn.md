@@ -2622,7 +2622,9 @@ vergecloud cdn waf global list
 Get WAF package details
 
 ```text
-vergecloud cdn waf global show-package <packageid>
+vergecloud cdn waf global show-package <packageid> [flags]
+
+      --include string   Pass locked to also list the rules that can't be switched off, and to get the locked field on every rule. 
 ```
 
 ### vergecloud cdn waf global show-package-rules
@@ -2632,9 +2634,10 @@ Get WAF package rules details
 ```text
 vergecloud cdn waf global show-package-rules <packageid> [flags]
 
-      --id int         WAF package ruleset rule id
-      --page int       Set the desired page number
-      --per-page int   Set how many items returned per page
+      --id int           WAF package ruleset rule id
+      --include string   Pass locked to also list the rules that can't be switched off, and to get the locked field on every rule. 
+      --page int         Set the desired page number
+      --per-page int     Set how many items returned per page
 ```
 
 ### vergecloud cdn waf packages
@@ -2667,7 +2670,9 @@ vergecloud cdn waf packages delete <domain> <id> [flags]
 Get WAF package information
 
 ```text
-vergecloud cdn waf packages get <domain> <id>
+vergecloud cdn waf packages get <domain> <id> [flags]
+
+      --include string   Pass locked to also list the rules that can't be switched off, and to get the locked field on every rule. 
 ```
 
 ### vergecloud cdn waf packages list
@@ -2702,7 +2707,9 @@ Manage rulesets
 Reset disabled rules for one ruleset to package defaults
 
 ```text
-vergecloud cdn waf packages rulesets reset <domain> <id> <ruleset>
+vergecloud cdn waf packages rulesets reset <domain> <id> <ruleset> [flags]
+
+      --include string   Pass locked to also list the rules that can't be switched off, and to get the locked field on every rule. 
 ```
 
 ### vergecloud cdn waf packages update
@@ -2715,6 +2722,7 @@ vergecloud cdn waf packages update <domain> <id> [flags]
   -d, --data string                     Whole JSON request body, @file, or @- for stdin; other flags override its fields
       --disabled-rules stringArray      It will be filled by default disabled rules when it's not provided (repeatable)
       --disabled-rulesets stringArray   It will be filled by default disabled rulesets when it's not provided (repeatable)
+      --include string                  Pass locked to also list the rules that can't be switched off, and to get the locked field on every rule. 
       --is-enabled true|false           Enabled (one of: true, false)
       --params string                   parameters of the package (JSON)
       --params-schema string            JSON-schema of parameters of the package (JSON)
@@ -2748,7 +2756,7 @@ vergecloud cdn waf rules create <domain> [flags]
       --action string           Action (one of: protect, passthrough)
   -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
       --description string      Description
-      --exceptions string       WAF rules to exclude for requests that match a passthrough rule, on top of the ones the package already disables. The other WAF rules still apply. On a passthrough rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A protect rule can't have exceptions. (JSON)
+      --exceptions string       WAF rules to exclude for requests that match a passthrough rule, on top of the ones the package already disables. The other WAF rules still apply. On a passthrough rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A protect rule can't have exceptions. A locked rule can't be newly added, and neither can a ruleset that has a locked rule and lists no unlocked rule. (JSON)
       --is-enabled true|false   Enabled (one of: true, false)
       --sources stringArray     Sources (repeatable)
       --url-pattern string      - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-]. 
@@ -2796,7 +2804,7 @@ vergecloud cdn waf rules update <domain> <id> [flags]
       --action string           Action (one of: protect, passthrough)
   -d, --data string             Whole JSON request body, @file, or @- for stdin; other flags override its fields
       --description string      Description
-      --exceptions string       WAF rules to exclude for requests that match a passthrough rule, on top of the ones the package already disables. The other WAF rules still apply. On a passthrough rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A protect rule can't have exceptions. (JSON)
+      --exceptions string       WAF rules to exclude for requests that match a passthrough rule, on top of the ones the package already disables. The other WAF rules still apply. On a passthrough rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A protect rule can't have exceptions. A locked rule can't be newly added, and neither can a ruleset that has a locked rule and lists no unlocked rule. (JSON)
       --is-enabled true|false   Enabled (one of: true, false)
       --sources stringArray     Sources (repeatable)
       --url-pattern string      - ? matches any single character. - * matches any (possibly empty) sequence of characters. - ** matches the current directory and arbitrary subdirectories. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid. - [...] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid. - [!...] is the negation of [...], i.e. it matches any characters not in the brackets. - The metacharacters ?, *, [, ] can be matched by using brackets (e.g. [?]). When a ] occurs immediately following [ or [! then it is interpreted as being part of, rather then ending, the character set, so ] and NOT ] can be matched by []] and [!]] respectively. The - character can be specified inside a character sequence pattern by placing it at the start or the end, e.g. [abc-]. 
