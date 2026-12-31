@@ -208,11 +208,26 @@ func (c *client) do(ctx context.Context, method, path, body string, data any) er
 	return nil
 }
 
+// pageSize is the most the API allows for domains.
+const pageSize = 500
+
+// all fetches every page of a list.
+func all[T any](ctx context.Context, c *client, path string) ([]T, error) {
+	var list []T
+	for page := 1; ; page++ {
+		var items []T
+		if err := c.get(ctx, fmt.Sprintf("%s?per_page=%d&page=%d", path, pageSize, page), &items); err != nil {
+			return nil, err
+		}
+		list = append(list, items...)
+		if len(items) < pageSize {
+			return list, nil
+		}
+	}
+}
+
 func (c *client) domains(ctx context.Context) (any, error) {
-	var list []domain
-	// ponytail: first 100 domains; page through when an account has more.
-	err := c.get(ctx, "/domains?per_page=100", &list)
-	return list, err
+	return all[domain](ctx, c, "/domains")
 }
 
 func (c *client) overview(ctx context.Context, name, period string) (any, error) {
@@ -307,9 +322,7 @@ func (c *client) overview(ctx context.Context, name, period string) (any, error)
 }
 
 func (c *client) records(ctx context.Context, name string) (any, error) {
-	var list []record
-	err := c.get(ctx, "/dns/"+name+"/records", &list)
-	return list, err
+	return all[record](ctx, c, "/dns/"+name+"/records")
 }
 
 func (c *client) tls(ctx context.Context, name string) (any, error) {
@@ -320,13 +333,14 @@ func (c *client) tls(ctx context.Context, name string) (any, error) {
 
 func (c *client) security(ctx context.Context, name string) (any, error) {
 	var s security
-	if err := c.get(ctx, "/firewall/"+name+"/rules", &s.Rules); err != nil {
+	var err error
+	if s.Rules, err = all[rule](ctx, c, "/firewall/"+name+"/rules"); err != nil {
 		return nil, err
 	}
 	if err := c.get(ctx, "/firewall/"+name+"/settings", &s.Firewall); err != nil {
 		return nil, err
 	}
-	err := c.get(ctx, "/waf/"+name+"/settings", &s.WAF)
+	err = c.get(ctx, "/waf/"+name+"/settings", &s.WAF)
 	return s, err
 }
 
