@@ -96,7 +96,7 @@ func flatten(out map[string]string, path string, v any) {
 		}
 		return
 	case string:
-		if v != "" {
+		if v != "" && v != "null" { // Quoted below, so it differs from an unset value.
 			out[clean(path)] = clean(v)
 			return
 		}

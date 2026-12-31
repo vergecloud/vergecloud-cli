@@ -53,6 +53,14 @@ func TestDiff(t *testing.T) {
 	}
 }
 
+func TestFlattenNull(t *testing.T) {
+	out := map[string]string{}
+	flatten(out, "s", map[string]any{"text": "null", "unset": nil})
+	if out["s.text"] != `"null"` || out["s.unset"] != "null" {
+		t.Errorf("got %v", out)
+	}
+}
+
 func TestDiffTable(t *testing.T) {
 	list := []difference{
 		{"ssl.quic_status", [2]string{"true", "false"}},
