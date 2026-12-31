@@ -40,7 +40,8 @@ func main() {
 	root.AddCommand(auth.LoginCommand(), auth.LogoutCommand())
 	// One command per product; internal/sources/<product> is generated.
 	cdnCommand := cdn.Command(auth.Authorize)
-	cdnCommand.AddCommand(dashboard.CheckupCommand(auth.Authorize))
+	cdnCommand.AddCommand(dashboard.CheckupCommand(auth.Authorize), dashboard.DiffCommand(auth.Authorize),
+		dashboard.ExportCommand(auth.Authorize), dashboard.RestoreCommand(auth.Authorize))
 	root.AddCommand(cdnCommand)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -50,7 +51,7 @@ func main() {
 		fang.WithoutManpage(),
 		// The default handler changes the case and punctuation of API errors.
 		fang.WithErrorHandler(func(w io.Writer, styles fang.Styles, err error) {
-			if errors.Is(err, dashboard.ErrUnhealthy) {
+			if errors.Is(err, dashboard.ErrUnhealthy) || errors.Is(err, dashboard.ErrDifferent) {
 				return
 			}
 			_, _ = lipgloss.Fprintln(w, styles.ErrorHeader.String()+"\n\n  "+strings.ReplaceAll(err.Error(), "\n", "\n  ")+"\n")

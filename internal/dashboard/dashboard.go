@@ -276,7 +276,7 @@ func (m *model) check() *check {
 		return nil
 	}
 	for _, k := range c.rows(false) {
-		if k.Name == rows[m.cursor][1] {
+		if k.Name == rows[m.cursor][1] && c.detail(k) == rows[m.cursor][3] { // Two records can share a name.
 			return &k
 		}
 	}

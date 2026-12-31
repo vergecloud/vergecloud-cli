@@ -69,15 +69,40 @@ vergecloud completion powershell | Out-String | Invoke-Expression
 Run `vergecloud` alone in a terminal to browse your domains: traffic, DNS, SSL/TLS, security,
 caching and a checkup. The keys are listed at the bottom of the screen.
 
-The Checkup tab explains each problem. Where one setting fixes it, press `f`: the dashboard shows
-the exact command, asks for confirmation, applies it and checks again. Nothing else in the
-dashboard changes your settings.
+The Checkup tab explains each problem. Where one request fixes it, press `f`, also for the items
+of the Smart Checker report: the dashboard shows the exact command, asks for confirmation, applies
+it and checks again. Nothing else in the dashboard changes your settings.
 
 ## Checkup
 
 `vergecloud cdn checkup <domain>` checks DNS, the website, its certificate, the origin and the
 settings of a domain, and suggests a fix for each problem. The command changes nothing. Add `--verbose` for
 every DNS record and host. The exit code is 1 when a check fails, so it also works in CI.
+
+`vergecloud cdn checkup --all` checks every active domain, four at a time, and lists the worst first.
+Domains that are not active are only counted; `--verbose` lists them. When the API limits the rate,
+the command waits and tries again.
+
+## Compare domains
+
+`vergecloud cdn diff <domain> <other-domain>` lists the SSL, WAF, firewall and caching settings that
+differ. It changes nothing. The exit code is 1 when the settings differ. In a terminal, a WAF package
+that only one domain has takes one row, and lists show what the other domain lacks. Pipes and `-o json`
+get every value under its API name.
+
+## Back up and restore
+
+```sh
+vergecloud cdn export example.com > example.com.json
+vergecloud cdn restore example.com.json
+```
+
+`export` saves the SSL, WAF, firewall and caching settings and all DNS records. Certificates, rules,
+page rules and load balancers are not in the file.
+
+`restore` shows what differs from the file, asks for confirmation and changes only that. It never
+deletes: records and WAF packages that are not in the file stay, and are listed. If some changes fail,
+the others still apply, and the exit code is 1. Scripts need `--yes`; without it they only get the list.
 
 ## Output
 

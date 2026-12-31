@@ -47,6 +47,8 @@ var (
 	chip     = lipgloss.NewStyle().Background(Ember).Foreground(lipgloss.Color("#FFFFFF")).Bold(true).Padding(0, 1)
 )
 
+var cacheModes = map[text]string{"off": "○ off", "uri": "● by path", "query_string": "● by path and query string"}
+
 func (m *model) View() tea.View {
 	v := tea.NewView(m.screen())
 	v.AltScreen = true
@@ -145,7 +147,7 @@ func (m *model) body(w, h int) string {
 		return m.grid(w, h-lipgloss.Height(info)-1) + "\n\n" + info
 	case caching:
 		return panel("Cache", w, fields(
-			"Mode", map[text]string{"off": "○ off", "uri": "● by path", "query_string": "● by path and query string"}[data.Status],
+			"Mode", cacheModes[data.Status],
 			"Edge lifetime", string(data.MaxAge),
 			"Browser lifetime", string(data.Browser),
 			"Largest file", string(data.MaxSize),
@@ -198,7 +200,9 @@ func (m *model) advice(k check, detail string, w, h int) string {
 	case m.pending[m.key()]:
 	case k.problem != "":
 		action = chip.Render("f Try again") + "  " + bad.Render("Not applied: "+k.problem) // Button first: a long reason is cut.
-	case m.applied[m.key()+k.ID]:
+	case m.applied[m.key()+k.ID] && strings.HasPrefix(k.ID, smartItem):
+		action = dim.Render("Applied. The report is older; create a new one from the Smart Checker row in two minutes.")
+	case m.applied[m.key()+k.ID] && k.ID != "smart-checker": // A report can be created again.
 		action = dim.Render("Applied. The edge may need a moment; press r to check again.")
 	default:
 		action = chip.Render("f Fix")

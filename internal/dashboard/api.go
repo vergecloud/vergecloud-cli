@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -71,6 +72,7 @@ type overview struct {
 }
 
 type record struct {
+	ID    text            `json:"id"`
 	Type  text            `json:"type"`
 	Name  text            `json:"name"`
 	Value json.RawMessage `json:"value"`
@@ -186,6 +188,30 @@ func (c *client) do(ctx context.Context, method, path, body string, data any) er
 		return err
 	}
 	resp, err := c.http.Do(req)
+	// The API did nothing for a request over its rate limit, so every method can be sent again.
+	for try := 0; err == nil && resp.StatusCode == http.StatusTooManyRequests && try < 3; try++ {
+		_ = resp.Body.Close()
+		wait := 2 * time.Second << try
+		after := resp.Header.Get("Retry-After")
+		if seconds, err := strconv.Atoi(after); err == nil {
+			wait = time.Duration(min(seconds, 60)) * time.Second
+		} else if at, err := http.ParseTime(after); err == nil {
+			wait = time.Until(at)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(min(wait, time.Minute)):
+		}
+		req.Body, _ = req.GetBody()
+		c.mu.Lock()
+		err = c.authorize(req) // The token may have expired during the wait.
+		c.mu.Unlock()
+		if err != nil {
+			return err
+		}
+		resp, err = c.http.Do(req)
+	}
 	if err != nil {
 		return err
 	}
