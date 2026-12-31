@@ -79,6 +79,11 @@ dashboard changes your settings.
 settings of a domain, and suggests a fix for each problem. The command changes nothing. Add `--verbose` for
 every DNS record and host. The exit code is 1 when a check fails, so it also works in CI.
 
+## Compare domains
+
+`vergecloud cdn diff <domain> <other-domain>` lists the SSL, WAF, firewall and caching settings that
+differ. It changes nothing. The exit code is 1 when the settings differ.
+
 ## Output
 
 Results are tables with the most useful fields. Use `-o json` for every field and in scripts:
