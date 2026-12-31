@@ -51,6 +51,9 @@ type check struct {
 	problem string // Why the change could not be applied.
 }
 
+// smartItem starts the ID of every item of the Smart Checker report.
+const smartItem = "smart-checker:"
+
 type change struct{ method, path, body string }
 
 type checkup struct {
@@ -121,6 +124,9 @@ func (c *checkup) apply(ctx context.Context, k check) bool {
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		c.find(k.ID).problem = clean(err.Error())
+	} else if strings.HasPrefix(k.ID, smartItem) {
+		// The report is a snapshot, so the item stays troubled until there is a new one.
+		_ = c.api.do(ctx, http.MethodPost, "/smart-checker/"+url.PathEscape(c.domain), "", nil)
 	}
 	return err == nil
 }
@@ -157,12 +163,16 @@ func (c *checkup) run(ctx context.Context) error {
 	switch {
 	case restriction != "" && restriction != "null":
 		c.set("status", failed, "restricted: "+restriction, "Contact VergeCloud support to lift the restriction.")
-	case d.Status != "active":
+	case d.Status == "active":
+		c.set("status", passed, fmt.Sprintf("active, %s setup, %s plan", d.Type, d.Plan.Name))
+	case d.Type == "partial":
+		c.set("status", failed, string(d.Status), "Finish the CNAME setup, then ask VergeCloud to check it again.",
+			"domains cname-setup check "+c.domain)
+		c.offer("status", http.MethodGet, "/domains/"+path+"/cname-setup/check", "")
+	default:
 		c.set("status", failed, string(d.Status), "Finish the domain setup, then ask VergeCloud to check it again.",
 			"domains nameservers check "+c.domain)
 		c.offer("status", http.MethodGet, "/domains/"+path+"/ns-keys/check", "")
-	default:
-		c.set("status", passed, fmt.Sprintf("active, %s setup, %s plan", d.Type, d.Plan.Name))
 	}
 
 	var wg sync.WaitGroup
@@ -629,7 +639,9 @@ func (c *checkup) settings(ctx context.Context, path string) {
 				"caching update "+c.domain+` --data '{"cache_developer_mode":false}'`)
 			c.offer("caching", http.MethodPatch, "/caching/"+path, `{"cache_developer_mode":false}`)
 		case s.Status == "off":
-			c.set("caching", caution, "off, every request goes to the origin", "Review the caching settings.", "caching get "+c.domain)
+			c.set("caching", caution, "off, every request goes to the origin", "Cache each address with its query string.",
+				"caching update "+c.domain+` --data '{"cache_status":"query_string"}'`)
+			c.offer("caching", http.MethodPatch, "/caching/"+path, `{"cache_status":"query_string"}`)
 		default:
 			c.set("caching", passed, "on, edge lifetime "+string(s.MaxAge))
 		}
@@ -639,30 +651,79 @@ func (c *checkup) settings(ctx context.Context, path string) {
 			Details []struct {
 				ID     text `json:"id"`
 				Status text `json:"status"`
+
+				Details text `json:"details"`
 			} `json:"details"`
 			Created text `json:"created_at"`
 		}
-		again := "run vergecloud cdn smart-checker create " + c.domain
+		report := func(status, detail, fix string) {
+			c.set("smart-checker", status, detail, fix, "smart-checker create "+c.domain)
+			c.offer("smart-checker", http.MethodPost, "/smart-checker/"+path, "")
+		}
 		if err := c.api.get(ctx, "/smart-checker/"+path+"/latest", &s); err != nil || len(s.Details) == 0 {
-			c.set("smart-checker", skipped, "no report; "+again)
+			report(skipped, "no report", "Create a report.")
 			return
 		}
 		if at, ok := parseTime(string(s.Created)); ok && time.Since(at) > 7*24*time.Hour {
-			c.set("smart-checker", skipped, "last report is from "+at.Format(time.DateOnly)+"; "+again)
+			report(skipped, "last report is from "+at.Format(time.DateOnly), "Create a new report.")
 			return
 		}
-		var troubled []string
+		troubled := 0
 		for _, d := range s.Details {
 			if d.Status == "troubled" {
-				troubled = append(troubled, strings.ReplaceAll(string(d.ID), "_", " "))
+				troubled++
+				c.trouble(ctx, path, string(d.ID), string(d.Details))
 			}
 		}
-		if len(troubled) > 0 {
-			c.set("smart-checker", caution, "troubled: "+strings.Join(troubled, ", "), "Read the full report.", "smart-checker latest "+c.domain)
+		if troubled > 0 {
+			report(caution, fmt.Sprintf("%d of %d troubled", troubled, len(s.Details)), "Fix the items below, then create a new report.")
 		} else {
 			c.set("smart-checker", passed, fmt.Sprintf("%d of %d safe", len(s.Details), len(s.Details)))
 		}
 	})
+}
+
+// trouble adds a row for a troubled item of the Smart Checker report.
+func (c *checkup) trouble(ctx context.Context, path, item, detail string) {
+	row := func(id, name, detail string, fix ...string) {
+		c.mu.Lock()
+		c.checks = append(c.checks, check{ID: id, Area: "Smart Checker", Name: clean(name)})
+		c.mu.Unlock()
+		c.set(id, caution, detail, fix...)
+	}
+	id, name := smartItem+item, strings.ReplaceAll(item, "_", " ")
+	switch item {
+	case "https_redirection":
+		row(id, name, detail, "Send visitors to HTTPS.", "ssl update "+c.domain+` --data '{"https_redirect":true}'`)
+		c.offer(id, http.MethodPatch, "/ssl/"+path, `{"https_redirect":true}`)
+	case "domain_active_status":
+		row(id, name, detail, "See the Status check at the top. If it passes, create a new report.")
+	case "cloud_icon":
+		data, _ := c.api.records(ctx, path)
+		records, _ := data.([]record)
+		found := false
+		for _, r := range records {
+			if r.web() && !r.Cloud.on() && (r.Name == "@" || r.Name == "www") {
+				found = true
+				key := id + ":" + string(r.ID)
+				row(key, "proxy "+strings.ToUpper(string(r.Type))+" "+string(r.Name), "the proxy is off for "+c.host(r)+", "+r.target(),
+					"Turn on the proxy. Visitors then reach "+c.host(r)+" through the VergeCloud edge.",
+					"dns dns-records cloud "+c.domain+" "+string(r.ID)+" --cloud true")
+				c.offer(key, http.MethodPut, "/dns/"+path+"/records/"+url.PathEscape(string(r.ID))+"/cloud", `{"cloud":true}`)
+			}
+		}
+		if !found { // Also troubled when one of the two has no record.
+			row(id, name, detail, "Check that the root and www both have a proxied record.", "dns dns-records list "+c.domain)
+		}
+	case "root_dns_record", "www_dns_record", "mx_dns_record":
+		row(id, name, detail, "Add the record if you need it. Only you know its value.", "dns dns-records create --help")
+	case "origin_ssl_port":
+		row(id, name, detail, "Open the HTTPS port on the origin for the VergeCloud edge.")
+	case "domain_expiration_days":
+		row(id, name, detail, "Renew the domain at your registrar.")
+	default: // The rest is about certificates.
+		row(id, name, detail, "Look at the certificates of the domain.", "ssl get "+c.domain)
+	}
 }
 
 // reason shortens a network error to its last part.
@@ -796,7 +857,7 @@ func (c *checkup) report(took time.Duration, width int) string {
 		counts[passed], counts[caution], counts[failed], counts[skipped], took.Seconds())))
 
 	n := 0
-	for _, status := range []string{failed, caution} {
+	for _, status := range []string{failed, caution, skipped} {
 		for _, k := range c.checks {
 			if k.Status != status || k.Fix == "" {
 				continue

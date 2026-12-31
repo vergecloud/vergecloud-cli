@@ -200,7 +200,9 @@ func (m *model) advice(k check, detail string, w, h int) string {
 	case m.pending[m.key()]:
 	case k.problem != "":
 		action = chip.Render("f Try again") + "  " + bad.Render("Not applied: "+k.problem) // Button first: a long reason is cut.
-	case m.applied[m.key()+k.ID]:
+	case m.applied[m.key()+k.ID] && strings.HasPrefix(k.ID, smartItem):
+		action = dim.Render("Applied. The report is older; create a new one from the Smart Checker row in two minutes.")
+	case m.applied[m.key()+k.ID] && k.ID != "smart-checker": // A report can be created again.
 		action = dim.Render("Applied. The edge may need a moment; press r to check again.")
 	default:
 		action = chip.Render("f Fix")
