@@ -18,7 +18,7 @@ info:
 
     Treat API keys like passwords: keep them out of source control and revoke any key you
     no longer use or suspect has leaked.
-  version: 1.80.2-beta.0
+  version: 1.81.0-beta.0
   x-logo:
     url: "https://www.vergecloud.com/wp-content/uploads/2025/01/VergeCloud-Logo.svg"
     backgroundColor: "white"
@@ -3665,6 +3665,7 @@ paths:
   /waf/packages/{packageId}:
     parameters:
       - $ref: "#/components/parameters/PackageId"
+      - $ref: "#/components/parameters/WafInclude"
     get:
       summary: Get WAF package details
       tags: [WAF]
@@ -3684,6 +3685,7 @@ paths:
   /waf/packages/{packageId}/rules:
     parameters:
       - $ref: "#/components/parameters/PackageId"
+      - $ref: "#/components/parameters/WafInclude"
       - $ref: "#/components/parameters/PerPage"
       - $ref: "#/components/parameters/Page"
       - name: id
@@ -3715,6 +3717,9 @@ paths:
                               type: string
                             name:
                               type: string
+                            locked:
+                              type: boolean
+                              description: Whether the rule can't be newly disabled or added to an exception. Only with `include=locked`.
         '401':
           $ref: "#/components/responses/UnauthorizedError"
         '404':
@@ -3991,6 +3996,8 @@ paths:
       summary: Get WAF package information
       tags: [WAF]
       operationId: waf.packages.show
+      parameters:
+        - $ref: "#/components/parameters/WafInclude"
       x-terraform-is-read: true
       responses:
         '200':
@@ -4007,6 +4014,8 @@ paths:
       summary: Update the WAF package
       tags: [WAF]
       operationId: waf.packages.update
+      parameters:
+        - $ref: "#/components/parameters/WafInclude"
       x-terraform-is-update: true
       requestBody:
         content:
@@ -4046,6 +4055,7 @@ paths:
   /waf/{domain}/packages/{id}/rulesets/{ruleset}/reset:
     parameters:
       - $ref: "#/components/parameters/Domain"
+      - $ref: "#/components/parameters/WafInclude"
       - name: id
         in: path
         schema:
@@ -5347,6 +5357,14 @@ components:
         type: string
         format: uuid
       required: true
+    WafInclude:
+      name: include
+      in: query
+      description: |
+        Pass `locked` to also list the rules that can't be switched off, and to get the `locked` field on every rule.
+      schema:
+        type: string
+        enum: [locked]
     PackageId:
       name: packageId
       in: path
@@ -10273,6 +10291,11 @@ components:
                 example:
                   score: 8
                   severity: 7
+              locked:
+                type: boolean
+                readOnly: true
+                description: >-
+                  Only with `include=locked`. A locked rule can't be newly disabled or added to an exception. A ruleset can't either when it has a locked rule and every other rule in it is locked or not listed. If it lists at least one rule that isn't locked, it can still be disabled as a whole. A locked rule that is only used in an exception of the domain is ignored when it is sent in `disabled_rules`.
     WafRulesets:
       type: object
       properties:
@@ -10539,7 +10562,7 @@ components:
       example: 1.2.3.4/32
     WafRuleExceptions:
       description: >-
-        WAF rules to exclude for requests that match a `passthrough` rule, on top of the ones the package already disables. The other WAF rules still apply. On a `passthrough` rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A `protect` rule can't have exceptions.
+        WAF rules to exclude for requests that match a `passthrough` rule, on top of the ones the package already disables. The other WAF rules still apply. On a `passthrough` rule, an empty list bypasses the whole WAF, and an entry without any ids or rulesets excludes nothing more, so the WAF stays on. A `protect` rule can't have exceptions. A locked rule can't be newly added, and neither can a ruleset that has a locked rule and lists no unlocked rule.
       type: array
       items:
         type: object
@@ -10553,6 +10576,11 @@ components:
                 type: array
                 items:
                   type: integer
+              rulesets:
+                description: Ids of whole rulesets to exclude. They must be in the package.
+                type: array
+                items:
+                  type: string
     WafRuleExceptionsResponse:
       type: array
       items:
