@@ -124,26 +124,33 @@ func diff(ctx context.Context, api *client, domains []string) ([]difference, err
 	}
 	list := []difference{}
 	for i, g := range groups {
-		a, b := map[string]string{}, map[string]string{}
-		flatten(a, g.name, data[2*i])
-		flatten(b, g.name, data[2*i+1])
-		var keys []string
-		for key := range a {
-			keys = append(keys, key)
-		}
-		for key := range b {
-			if _, ok := a[key]; !ok {
-				keys = append(keys, key)
-			}
-		}
-		slices.Sort(keys)
-		for _, key := range keys {
-			if a[key] != b[key] {
-				list = append(list, difference{key, [2]string{a[key], b[key]}})
-			}
-		}
+		list = append(list, compare(g.name, data[2*i], data[2*i+1])...)
 	}
 	return list, nil
+}
+
+// compare lists the values under path that differ, sorted by setting.
+func compare(path string, from, to any) []difference {
+	a, b := map[string]string{}, map[string]string{}
+	flatten(a, path, from)
+	flatten(b, path, to)
+	var keys []string
+	for key := range a {
+		keys = append(keys, key)
+	}
+	for key := range b {
+		if _, ok := a[key]; !ok {
+			keys = append(keys, key)
+		}
+	}
+	slices.Sort(keys)
+	var list []difference
+	for _, key := range keys {
+		if a[key] != b[key] {
+			list = append(list, difference{key, [2]string{a[key], b[key]}})
+		}
+	}
+	return list
 }
 
 // label is a setting for people. New API fields read well enough without an entry in labels.

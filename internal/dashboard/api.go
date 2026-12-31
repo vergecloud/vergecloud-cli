@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -186,6 +187,21 @@ func (c *client) do(ctx context.Context, method, path, body string, data any) er
 		return err
 	}
 	resp, err := c.http.Do(req)
+	// The API did nothing for a request over its rate limit, so every method can be sent again.
+	for try := 0; err == nil && resp.StatusCode == http.StatusTooManyRequests && try < 3; try++ {
+		_ = resp.Body.Close()
+		seconds, bad := strconv.Atoi(resp.Header.Get("Retry-After"))
+		if bad != nil {
+			seconds = 2 << try
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Duration(min(max(seconds, 0), 60)) * time.Second):
+		}
+		req.Body, _ = req.GetBody()
+		resp, err = c.http.Do(req)
+	}
 	if err != nil {
 		return err
 	}
