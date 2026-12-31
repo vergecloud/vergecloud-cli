@@ -38,7 +38,8 @@ completion() {
 		;;
 	*/zsh) # Has no directory of its own for this, so it needs a line in .zshrc.
 		file=${ZDOTDIR:-$HOME}/.zshrc
-		row="[ -x '$1' ] && { (( \$+functions[compdef] )) || { autoload -Uz compinit && compinit; }; source <('$1' completion zsh); }"
+		bin=$(printf '%s\n' "$1" | sed "s/'/'\\\\''/g") # A quote in the path must not end the string.
+		row="[ -x '$bin' ] && { (( \$+functions[compdef] )) || { autoload -Uz compinit && compinit; }; source <('$bin' completion zsh); }"
 		grep -Fqxs "$row" "$file" || printf '\n# VergeCloud CLI completion\n%s\n' "$row" >>"$file"
 		;;
 	*) return 0 ;;
@@ -94,6 +95,7 @@ main() {
 
 	tar -xzf "$tmp/$file" -C "$tmp" vergecloud
 	mkdir -p "$dir"
+	dir=$(CDPATH="" cd -- "$dir" && pwd) # .zshrc needs the full path.
 	# Copy then rename: replacing a running binary in place fails or corrupts it.
 	cp "$tmp/vergecloud" "$dir/.vergecloud.new"
 	chmod 755 "$dir/.vergecloud.new"
