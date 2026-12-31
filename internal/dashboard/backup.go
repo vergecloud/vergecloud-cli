@@ -69,6 +69,8 @@ func export(ctx context.Context, api *client, name string) (backup, error) {
 	for i, g := range groups {
 		b.Settings[g.name] = data[i]
 	}
+	delete(b.Settings["ssl"], "certificates")
+	delete(b.Settings["ssl"], "orders")
 	return b, errors.Join(errs...)
 }
 
@@ -209,7 +211,7 @@ func plan(now, old backup) (steps []step, notes []string) {
 		}
 	}
 	for i, r := range now.Records {
-		if old.Records != nil && !slices.Contains(matches, i) && r["is_protected"] != true {
+		if !slices.Contains(matches, i) && r["is_protected"] != true {
 			extra = append(extra, recordName(r))
 		}
 	}
@@ -356,7 +358,16 @@ func RestoreCommand(authorize func(*http.Request) error) *cobra.Command {
 					return errors.New("nothing was changed; add --yes to apply the changes")
 				}
 				_, _ = lipgloss.Fprint(cmd.ErrOrStderr(), warn.Bold(true).Render("! Apply these changes to "+name+" now?")+dim.Render(" [y/N] "))
-				answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+				line := make(chan string, 1)
+				go func() {
+					answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+					line <- answer
+				}()
+				var answer string
+				select {
+				case <-ctx.Done(): // Ctrl+C does not end the read.
+				case answer = <-line:
+				}
 				if answer = strings.ToLower(strings.TrimSpace(answer)); answer != "y" && answer != "yes" {
 					return errors.New("cancelled, nothing was changed")
 				}

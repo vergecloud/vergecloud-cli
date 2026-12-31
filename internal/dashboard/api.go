@@ -190,16 +190,25 @@ func (c *client) do(ctx context.Context, method, path, body string, data any) er
 	// The API did nothing for a request over its rate limit, so every method can be sent again.
 	for try := 0; err == nil && resp.StatusCode == http.StatusTooManyRequests && try < 3; try++ {
 		_ = resp.Body.Close()
-		seconds, bad := strconv.Atoi(resp.Header.Get("Retry-After"))
-		if bad != nil {
-			seconds = 2 << try
+		wait := 2 * time.Second << try
+		after := resp.Header.Get("Retry-After")
+		if seconds, err := strconv.Atoi(after); err == nil {
+			wait = time.Duration(min(seconds, 60)) * time.Second
+		} else if at, err := http.ParseTime(after); err == nil {
+			wait = time.Until(at)
 		}
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-time.After(time.Duration(min(max(seconds, 0), 60)) * time.Second):
+		case <-time.After(min(wait, time.Minute)):
 		}
 		req.Body, _ = req.GetBody()
+		c.mu.Lock()
+		err = c.authorize(req) // The token may have expired during the wait.
+		c.mu.Unlock()
+		if err != nil {
+			return err
+		}
 		resp, err = c.http.Do(req)
 	}
 	if err != nil {

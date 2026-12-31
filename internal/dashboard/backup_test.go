@@ -55,6 +55,12 @@ func TestRestore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if old.Settings["ssl"]["certificates"] != nil {
+		t.Error("certificates were exported")
+	}
+	if _, notes := plan(old, backup{Domain: "a.example"}); len(notes) != 1 || !strings.Contains(notes[0], "TXT @") {
+		t.Errorf("records missing in an empty backup are not listed: %v", notes)
+	}
 	raw, _ := json.Marshal(old)
 	file := filepath.Join(t.TempDir(), "a.json")
 	if err := os.WriteFile(file, raw, 0o600); err != nil {
