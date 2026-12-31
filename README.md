@@ -82,7 +82,9 @@ every DNS record and host. The exit code is 1 when a check fails, so it also wor
 ## Compare domains
 
 `vergecloud cdn diff <domain> <other-domain>` lists the SSL, WAF, firewall and caching settings that
-differ. It changes nothing. The exit code is 1 when the settings differ.
+differ. It changes nothing. The exit code is 1 when the settings differ. In a terminal, a WAF package
+that only one domain has takes one row, and lists show what the other domain lacks. Pipes and `-o json`
+get every value under its API name.
 
 ## Output
 
