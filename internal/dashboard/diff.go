@@ -27,7 +27,7 @@ var groups = []struct{ name, path string }{
 }
 
 // notSettings are fields that belong to one domain or describe a WAF package.
-var notSettings = []string{"certificates", "orders", "id", "name", "id", "name", "provider", "params_schema"}
+var notSettings = []string{"certificates", "orders", "id", "name", "provider", "params_schema"}
 
 type difference struct {
 	Setting string    `json:"setting"`
