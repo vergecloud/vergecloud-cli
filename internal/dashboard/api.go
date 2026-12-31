@@ -71,6 +71,7 @@ type overview struct {
 }
 
 type record struct {
+	ID    text            `json:"id"`
 	Type  text            `json:"type"`
 	Name  text            `json:"name"`
 	Value json.RawMessage `json:"value"`
