@@ -197,7 +197,7 @@ func (m *model) advice(k check, detail string, w, h int) string {
 		action = warn.Render("Run this on "+string(m.domain.Name)+" now?") + "  " + chip.Render("y Yes") + "  " + dim.Render("n No")
 	case m.pending[m.key()]:
 	case k.problem != "":
-		action = bad.Render("Not applied: "+k.problem) + "  " + chip.Render("f Try again")
+		action = chip.Render("f Try again") + "  " + bad.Render("Not applied: "+k.problem) // Button first: a long reason is cut.
 	case m.applied[m.key()+k.ID]:
 		action = dim.Render("Applied. The edge may need a moment; press r to check again.")
 	default:

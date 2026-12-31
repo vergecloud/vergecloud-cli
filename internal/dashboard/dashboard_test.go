@@ -124,6 +124,8 @@ func TestDashboard(t *testing.T) {
 	m.Update(loaded{m.key(), result{data: c}})
 	m.press("home")
 	expect("long result", "long result", "f Fix")
+	c.find("status").problem = strings.Repeat("long reason ", 80)
+	expect("long reason", "Not applied: long reason", "f Try again")
 
 	// A page requested before a fix is requested again after it.
 	m.press("5")
