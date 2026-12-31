@@ -122,3 +122,20 @@ func TestDashboard(t *testing.T) {
 	m.Update(tea.WindowSizeMsg{Width: 40, Height: 10})
 	expect("small window", "Make the window")
 }
+
+func TestAllPages(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := pageSize
+		if r.FormValue("page") == "2" {
+			n = 1
+		}
+		_, _ = io.WriteString(w, `{"data":[`+strings.Repeat(`{"domain":"a.example"},`, n-1)+`{"domain":"last`+r.FormValue("page")+`.example"}]}`)
+	}))
+	defer server.Close()
+	t.Setenv("VERGECLOUD_ENDPOINT", server.URL)
+
+	list, err := all[domain](t.Context(), newClient(func(*http.Request) error { return nil }), "/domains")
+	if err != nil || len(list) != pageSize+1 || list[pageSize].Name != "last2.example" {
+		t.Errorf("got %d domains, error %v", len(list), err)
+	}
+}
