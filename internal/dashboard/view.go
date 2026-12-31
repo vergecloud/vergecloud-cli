@@ -47,6 +47,8 @@ var (
 	chip     = lipgloss.NewStyle().Background(Ember).Foreground(lipgloss.Color("#FFFFFF")).Bold(true).Padding(0, 1)
 )
 
+var cacheModes = map[text]string{"off": "○ off", "uri": "● by path", "query_string": "● by path and query string"}
+
 func (m *model) View() tea.View {
 	v := tea.NewView(m.screen())
 	v.AltScreen = true
@@ -145,7 +147,7 @@ func (m *model) body(w, h int) string {
 		return m.grid(w, h-lipgloss.Height(info)-1) + "\n\n" + info
 	case caching:
 		return panel("Cache", w, fields(
-			"Mode", map[text]string{"off": "○ off", "uri": "● by path", "query_string": "● by path and query string"}[data.Status],
+			"Mode", cacheModes[data.Status],
 			"Edge lifetime", string(data.MaxAge),
 			"Browser lifetime", string(data.Browser),
 			"Largest file", string(data.MaxSize),

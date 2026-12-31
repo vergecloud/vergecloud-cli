@@ -938,6 +938,23 @@ func (p *progress) View() tea.View {
 	return tea.NewView(p.table(p.rows(false), p.width, p.frame))
 }
 
+// completeDomains completes the first arguments of a command with domain names.
+func completeDomains(authorize func(*http.Request) error, count int) cobra.CompletionFunc {
+	return func(cmd *cobra.Command, args []string, typed string) ([]string, cobra.ShellCompDirective) {
+		var names []string
+		if len(args) < count {
+			ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
+			defer cancel()
+			var list []domain
+			_ = newClient(authorize).get(ctx, "/domains?per_page=100&search="+url.QueryEscape(typed), &list)
+			for _, d := range list {
+				names = append(names, string(d.Name))
+			}
+		}
+		return names, cobra.ShellCompDirectiveNoFileComp
+	}
+}
+
 // CheckupCommand checks a domain from the outside and compares it with its settings.
 func CheckupCommand(authorize func(*http.Request) error) *cobra.Command {
 	var verbose bool
@@ -946,20 +963,8 @@ func CheckupCommand(authorize func(*http.Request) error) *cobra.Command {
 		Short: "Check the health of a domain and suggest fixes",
 		Long: "Check DNS, the website, its certificate, the origin and the settings of a domain, and suggest fixes.\n" +
 			"It is read-only. The exit code is 1 when a check fails; warnings do not count.",
-		Args: cobra.ExactArgs(1),
-		ValidArgsFunction: func(cmd *cobra.Command, args []string, typed string) ([]string, cobra.ShellCompDirective) {
-			var names []string
-			if len(args) == 0 {
-				ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
-				defer cancel()
-				var list []domain
-				_ = newClient(authorize).get(ctx, "/domains?per_page=100&search="+url.QueryEscape(typed), &list)
-				for _, d := range list {
-					names = append(names, string(d.Name))
-				}
-			}
-			return names, cobra.ShellCompDirectiveNoFileComp
-		},
+		Args:              cobra.ExactArgs(1),
+		ValidArgsFunction: completeDomains(authorize, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cmd.SilenceUsage = true
 			format, _ := cmd.Flags().GetString("output")
