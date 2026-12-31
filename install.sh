@@ -94,6 +94,7 @@ main() {
 
 	tar -xzf "$tmp/$file" -C "$tmp" vergecloud
 	mkdir -p "$dir"
+	dir=$(CDPATH="" cd -- "$dir" && pwd) # .zshrc needs the full path.
 	# Copy then rename: replacing a running binary in place fails or corrupts it.
 	cp "$tmp/vergecloud" "$dir/.vergecloud.new"
 	chmod 755 "$dir/.vergecloud.new"

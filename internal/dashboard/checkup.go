@@ -319,10 +319,21 @@ func (c *checkup) resolve(ctx context.Context, r record) (detail string, ok, kno
 	var want, got []string
 	var err error
 	subset := false // Load balancing and geo rules return some of the addresses.
-	switch kind {
-	case "a", "aaaa", "cname", "aname":
+	host := func(s string) string { return strings.ToLower(strings.TrimSuffix(s, ".")) }
+	switch {
+	case kind == "cname" && !r.Cloud.on():
+		// The resolver only tells where a chain ends, so the record and its target must end at the same name.
+		var end string
+		if end, err = net.DefaultResolver.LookupCNAME(ctx, name); err == nil {
+			got = []string{host(end)}
+		}
+		want = []string{host(string(r.values()[0].Host))}
+		if end, err := net.DefaultResolver.LookupCNAME(ctx, want[0]+"."); err == nil {
+			want = []string{host(end)}
+		}
+	case r.web():
 		network := "ip"
-		if !r.Cloud.on() && kind != "cname" && kind != "aname" { // Proxied names answer with edge addresses.
+		if !r.Cloud.on() && kind != "aname" { // Proxied names answer with edge addresses.
 			network = map[string]string{"a": "ip4", "aaaa": "ip6"}[kind]
 			subset = true
 			for _, v := range r.values() {
@@ -334,15 +345,23 @@ func (c *checkup) resolve(ctx context.Context, r record) (detail string, ok, kno
 		for _, ip := range ips {
 			got = append(got, ip.String())
 		}
-	case "mx":
+	case kind == "mx":
+		v := r.values()[0]
 		var list []*net.MX
 		list, err = net.DefaultResolver.LookupMX(ctx, name)
 		for _, mx := range list {
-			got = append(got, strings.ToLower(strings.TrimSuffix(mx.Host, ".")))
+			answer := host(mx.Host)
+			if v.Priority != "" {
+				answer = fmt.Sprintf("%d %s", mx.Pref, answer)
+			}
+			got = append(got, answer)
 		}
-		want = []string{strings.ToLower(strings.TrimSuffix(string(r.values()[0].Host), "."))}
-	case "txt":
+		want = []string{strings.TrimSpace(string(v.Priority) + " " + host(string(v.Host)))}
+	case kind == "txt":
 		got, err = net.DefaultResolver.LookupTXT(ctx, name)
+		for i := range got {
+			got[i] = clean(got[i]) // As the configured text.
+		}
 		want = []string{string(r.values()[0].Text)}
 	default:
 		return "", false, false

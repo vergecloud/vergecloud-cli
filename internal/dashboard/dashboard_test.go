@@ -117,6 +117,21 @@ func TestDashboard(t *testing.T) {
 	m.Update(tea.WindowSizeMsg{Width: minWidth, Height: minHeight})
 	expect("smallest window", "6 Checkup")
 
+	// A long result leaves room for the button.
+	c = newCheckup("a.example", m.api)
+	c.set("status", caution, strings.Repeat("long result ", 80), "Fix it.", "domains list")
+	c.offer("status", http.MethodGet, "/", "")
+	m.Update(loaded{m.key(), result{data: c}})
+	m.press("home")
+	expect("long result", "long result", "f Fix")
+
+	// A page requested before a fix is requested again after it.
+	m.press("5")
+	m.Update(fixed{"a.example", "a.example/Checkup", "waf", true})
+	if _, cmd := m.Update(loaded{m.key(), result{data: caching{}}}); cmd == nil || m.results[m.key()].data != nil {
+		t.Error("kept settings from before the fix")
+	}
+
 	m.press("esc")
 	expect("back", "Edge network console")
 	m.Update(tea.WindowSizeMsg{Width: 40, Height: 10})

@@ -53,6 +53,7 @@ type model struct {
 	// Results are stored by page, so a late response never lands on another page.
 	results map[string]result
 	pending map[string]bool
+	stale   map[string]bool // Pending pages requested before a fix.
 
 	domain      *domain // nil on the domain list
 	tab, period int
@@ -76,7 +77,7 @@ func Run(ctx context.Context, authorize func(*http.Request) error) error {
 func newModel(ctx context.Context, authorize func(*http.Request) error) *model {
 	return &model{
 		ctx: ctx, api: newClient(authorize), period: 1,
-		results: map[string]result{}, pending: map[string]bool{}, applied: map[string]bool{},
+		results: map[string]result{}, pending: map[string]bool{}, stale: map[string]bool{}, applied: map[string]bool{},
 	}
 }
 
@@ -134,6 +135,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nextTick()
 	case loaded:
 		delete(m.pending, msg.key)
+		if m.stale[msg.key] {
+			delete(m.stale, msg.key)
+			return m, m.load(false)
+		}
 		m.results[msg.key] = msg.result
 		m.move(0)
 	case fixed:
@@ -143,6 +148,11 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			for key := range m.results { // The other tabs may show the old setting.
 				if strings.HasPrefix(key, msg.domain+"/") {
 					delete(m.results, key)
+				}
+			}
+			for key := range m.pending {
+				if strings.HasPrefix(key, msg.domain+"/") {
+					m.stale[key] = true
 				}
 			}
 			return m, m.load(false)

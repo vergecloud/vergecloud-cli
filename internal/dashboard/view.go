@@ -141,7 +141,7 @@ func (m *model) body(w, h int) string {
 		if k == nil {
 			return m.grid(w, h)
 		}
-		info := panel(k.Area+": "+k.Name, w, m.advice(*k, data.detail(*k)))
+		info := panel(k.Area+": "+k.Name, w, m.advice(*k, data.detail(*k), w-4, h-7)) // The grid needs 5 lines and the border 2.
 		return m.grid(w, h-lipgloss.Height(info)-1) + "\n\n" + info
 	case caching:
 		return panel("Cache", w, fields(
@@ -181,7 +181,8 @@ func (m *model) body(w, h int) string {
 }
 
 // advice is the full result of a check, its fix and the button that applies it.
-func (m *model) advice(k check, detail string) string {
+// A result too long for h lines is cut, never the button.
+func (m *model) advice(k check, detail string, w, h int) string {
 	out := []string{paint(mark(k.Status, m.frame)) + "  " + detail}
 	if k.Fix != "" {
 		out = append(out, k.Fix)
@@ -189,19 +190,26 @@ func (m *model) advice(k check, detail string) string {
 	if k.Command != "" {
 		out = append(out, brand.Render(k.Command))
 	}
+	action := ""
 	switch {
 	case k.change.path == "":
 	case m.confirm != nil:
-		out = append(out, warn.Render("Run this on "+string(m.domain.Name)+" now?")+"  "+chip.Render("y Yes")+"  "+dim.Render("n No"))
+		action = warn.Render("Run this on "+string(m.domain.Name)+" now?") + "  " + chip.Render("y Yes") + "  " + dim.Render("n No")
 	case m.pending[m.key()]:
 	case k.problem != "":
-		out = append(out, bad.Render("Not applied: "+k.problem)+"  "+chip.Render("f Try again"))
+		action = bad.Render("Not applied: "+k.problem) + "  " + chip.Render("f Try again")
 	case m.applied[m.key()+k.ID]:
-		out = append(out, dim.Render("Applied. The edge may need a moment; press r to check again."))
+		action = dim.Render("Applied. The edge may need a moment; press r to check again.")
 	default:
-		out = append(out, chip.Render("f Fix"))
+		action = chip.Render("f Fix")
 	}
-	return strings.Join(out, "\n")
+	fit := lipgloss.NewStyle().Width(w)
+	text := strings.Join(out, "\n")
+	if action == "" {
+		return fit.MaxHeight(h).Render(text)
+	}
+	action = fit.MaxHeight(h - 1).Render(action)
+	return fit.MaxHeight(h-lipgloss.Height(action)).Render(text) + "\n" + action
 }
 
 func (m *model) overview(o overview, w, h int) string {
