@@ -957,19 +957,27 @@ func completeDomains(authorize func(*http.Request) error, count int) cobra.Compl
 
 // CheckupCommand checks a domain from the outside and compares it with its settings.
 func CheckupCommand(authorize func(*http.Request) error) *cobra.Command {
-	var verbose bool
+	var verbose, every bool
 	cmd := &cobra.Command{
 		Use:   "checkup <domain>",
 		Short: "Check the health of a domain and suggest fixes",
 		Long: "Check DNS, the website, its certificate, the origin and the settings of a domain, and suggest fixes.\n" +
-			"It is read-only. The exit code is 1 when a check fails; warnings do not count.",
-		Args:              cobra.ExactArgs(1),
+			"With --all it checks every active domain and lists the worst first. It is read-only. The exit code is 1 when a check fails; warnings do not count.",
+		Args: func(cmd *cobra.Command, args []string) error {
+			if every {
+				return cobra.NoArgs(cmd, args)
+			}
+			return cobra.ExactArgs(1)(cmd, args)
+		},
 		ValidArgsFunction: completeDomains(authorize, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cmd.SilenceUsage = true
 			format, _ := cmd.Flags().GetString("output")
 			if format != "table" && format != "json" {
 				return fmt.Errorf("invalid --output %q: use table or json", format)
+			}
+			if every {
+				return checkupAll(cmd.Context(), cmd.OutOrStdout(), newClient(authorize), format, verbose)
 			}
 			c := newCheckup(args[0], newClient(authorize))
 			start := time.Now()
@@ -1010,6 +1018,7 @@ func CheckupCommand(authorize func(*http.Request) error) *cobra.Command {
 			return err
 		},
 	}
-	cmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show every DNS record and host")
+	cmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show every DNS record and host; with --all, also the domains that are not active")
+	cmd.Flags().BoolVar(&every, "all", false, "Check every active domain")
 	return cmd
 }
